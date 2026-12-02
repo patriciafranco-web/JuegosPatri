@@ -17,13 +17,15 @@
                 position: absolute;
                 left: 0;
                 top: 0;
-                width: 100%;
+                width: 54mm;
+                max-width: 100%;
                 margin: 0;
                 padding: 0;
+                box-sizing: border-box;
             }
             @page {
                 size: 58mm auto;
-                margin: 0;
+                margin: 2mm;
             }
         }
     </style>
@@ -49,7 +51,7 @@
     <script>
         let imprimiendoAhora = false;
 
-        function esperarCargaImagen(imgEl, timeoutMs = 4000) {
+        function esperarCargaImagen(imgEl, timeoutMs = 4500) {
             return new Promise((resolve) => {
                 if (!imgEl) return resolve();
                 if (imgEl.complete && imgEl.naturalWidth > 0) return resolve();
@@ -95,21 +97,21 @@
         async function imprimirBoletoIndividual(b) {
             const area = document.getElementById('areaImpresion');
             const urlValidacion = `${window.location.origin}/validar/${b.id}?sorteo_id=${b.sorteo_id || 1}`;
-            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&ecc=H&margin=2&data=${encodeURIComponent(urlValidacion)}`;
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&ecc=M&margin=2&data=${encodeURIComponent(urlValidacion)}`;
 
             area.innerHTML = `
-                <div style="width: 100%; font-family: 'Courier New', monospace; background: white; color: black; padding: 4px 2px; text-align: center; font-size: 12px; line-height: 1.2;">
-                    <div style="font-weight: bold; font-size: 14px;">JUEGOS PATRI</div>
-                    <div style="font-size: 11px; margin: 2px 0; padding: 0 5px;">${b.sorteo_titulo}</div>
-                    <div style="text-align: left; margin-top: 4px;"><strong>CLIENTE:</strong> ${b.nombre.toUpperCase()}</div>
+                <div style="width: 100%; max-width: 54mm; box-sizing: border-box; font-family: 'Courier New', monospace; background: white; color: black; padding: 2px; text-align: center; font-size: 11px; line-height: 1.2;">
+                    <div style="font-weight: bold; font-size: 13px;">JUEGOS PATRI</div>
+                    <div style="font-size: 10px; margin: 2px 0; word-break: break-word;">${b.sorteo_titulo}</div>
+                    <div style="text-align: left; margin-top: 4px; word-break: break-word;"><strong>CLIENTE:</strong> ${b.nombre.toUpperCase()}</div>
                     <div style="text-align: left;"><strong>CI:</strong> ${b.cedula} | <strong>TEL:</strong> ${b.telefono}</div>
-                    <div style="margin: 3px 0; font-size: 11px;">--------------------------------</div>
-                    <div style="font-size: 11px; font-weight: bold;">NUMEROS ASIGNADOS:</div>
-                    <div style="font-size: 20px; font-weight: bold; margin: 4px 0;">#${b.numero_asignado}</div>
-                    <div style="margin: 3px 0; font-size: 11px;">--------------------------------</div>
-                    <div style="font-size: 11px; font-weight: bold; margin-bottom: 4px;">¡Participas en los Juegos Locos!</div>
-                    <div style="margin: 4px 0; background: white; padding: 4px; display: inline-block;">
-                        <img id="imgQrTicket" src="${qrApiUrl}" width="130" height="130" style="display: block; margin: 0 auto; image-rendering: pixelated;" />
+                    <div style="margin: 3px 0; font-size: 10px;">----------------------------</div>
+                    <div style="font-size: 10px; font-weight: bold;">NUMEROS ASIGNADOS:</div>
+                    <div style="font-size: 18px; font-weight: bold; margin: 3px 0;">#${b.numero_asignado}</div>
+                    <div style="margin: 3px 0; font-size: 10px;">----------------------------</div>
+                    <div style="font-size: 10px; font-weight: bold; margin-bottom: 3px;">¡Participas en los Juegos Locos!</div>
+                    <div style="margin: 2px auto; background: white; padding: 2px; display: inline-block;">
+                        <img id="imgQrTicket" src="${qrApiUrl}" width="105" height="105" style="display: block; width: 105px; height: 105px; max-width: 100%; margin: 0 auto;" />
                     </div>
                 </div>
             `;

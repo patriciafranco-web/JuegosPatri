@@ -49,7 +49,7 @@
     <div id="areaImpresion"></div>
 
     <script>
-        let imprimiendoAhora = false;
+        let procesandoCola = false;
 
         function esperarCargaImagen(imgEl, timeoutMs = 4500) {
             return new Promise((resolve) => {
@@ -71,26 +71,32 @@
             });
         }
 
-        async function verificarPendientes() {
-            if (imprimiendoAhora) return;
-            imprimiendoAhora = true;
+        async function procesarColaCompleta() {
+            if (procesandoCola) return;
+            procesandoCola = true;
+
+            const colaDiv = document.getElementById('colaImpresion');
 
             try {
-                const res = await fetch('/api/pendientes-impresion', { cache: 'no-store' });
-                if (!res.ok) return;
-                const boletos = await res.json();
-                
-                const colaDiv = document.getElementById('colaImpresion');
-                if (boletos.length > 0) {
-                    colaDiv.innerHTML = `Imprimiendo boleto #${boletos[0].numero_asignado} (${boletos.length} pendiente(s) en cola)...`;
-                    await imprimirBoletoIndividual(boletos[0]);
-                } else {
-                    colaDiv.innerHTML = "Cola vacía. Todo impreso correctamente.";
+                while (true) {
+                    const res = await fetch('/api/pendientes-impresion', { cache: 'no-store' });
+                    if (!res.ok) break;
+                    const boletos = await res.json();
+
+                    if (!boletos.length) {
+                        colaDiv.innerHTML = "Cola vacía. Todo impreso correctamente.";
+                        break;
+                    }
+
+                    const b = boletos[0];
+                    colaDiv.innerHTML = `Imprimiendo de corrido: <strong>#${b.numero_asignado}</strong> (${boletos.length} restante(s) en cola)...`;
+                    await imprimirBoletoIndividual(b);
+                    await new Promise(resolve => setTimeout(resolve, 250));
                 }
             } catch (err) {
-                console.error("Error consultando pendientes:", err);
+                console.error("Error procesando cola de impresión:", err);
             } finally {
-                imprimiendoAhora = false;
+                procesandoCola = false;
             }
         }
 
@@ -118,7 +124,7 @@
 
             const imgQr = document.getElementById('imgQrTicket');
             await esperarCargaImagen(imgQr, 4500);
-            await new Promise(resolve => setTimeout(resolve, 200));
+            await new Promise(resolve => setTimeout(resolve, 150));
 
             try {
                 await fetch(`/api/marcar-impreso/${b.id}?sorteo_id=${b.sorteo_id || 1}`, { method: 'POST' });
@@ -127,12 +133,12 @@
             }
 
             window.print();
-            await new Promise(resolve => setTimeout(resolve, 400));
+            await new Promise(resolve => setTimeout(resolve, 350));
             area.innerHTML = '';
         }
 
-        setInterval(verificarPendientes, 4000);
-        verificarPendientes();
+        setInterval(procesarColaCompleta, 2500);
+        procesarColaCompleta();
     </script>
 </body>
 </html>

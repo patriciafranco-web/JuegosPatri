@@ -114,6 +114,8 @@
         <select id="f-estado" onchange="renderizarMesas()"
           class="px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 font-semibold">
           <option value="todas">Todas las mesas</option>
+          <option value="visitada_mes">Visitadas este mes</option>
+          <option value="sin_visita_mes">Sin visitar este mes</option>
           <option value="con_saldo">Con saldo pendiente</option>
           <option value="sin_gps">Sin ubicación GPS</option>
           <option value="sin_tel">Sin teléfono / contacto</option>
@@ -485,6 +487,8 @@
 
       const filtradas = mesas.filter(c => {
         if (ciudad && (c.ciudad || '').trim() !== ciudad) return false;
+        if (estado === 'visitada_mes' && Number(c.visitada_mes || 0) !== 1) return false;
+        if (estado === 'sin_visita_mes' && Number(c.visitada_mes || 0) === 1) return false;
         if (estado === 'con_saldo' && Number(c.saldo_actual || 0) <= 0) return false;
         if (estado === 'sin_gps' && (c.maps_url || '').trim()) return false;
         if (estado === 'sin_tel' && (c.calle || '').trim()) return false;
@@ -509,7 +513,14 @@
                 <div class="font-bold text-slate-900">${c.senor}</div>
                 <div class="text-[11px] text-slate-500">${c.calle || 'Sin contacto'}</div>
               </td>
-              <td class="py-2.5 px-3 text-slate-600">${c.ciudad || ''} ${c.lugar ? '• ' + c.lugar : ''}</td>
+              <td class="py-2.5 px-3 text-slate-600">
+                <div>${c.ciudad || ''} ${c.lugar ? '• ' + c.lugar : ''}</div>
+                <div class="mt-1">
+                  ${Number(c.visitada_mes || 0) === 1
+                    ? `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">✔ Visitada ${c.fecha_visita_mes ? '(' + c.fecha_visita_mes + ')' : 'este mes'}</span>`
+                    : `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Sin visita este mes</span>`}
+                </div>
+              </td>
               <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${fmt(c.tarifa)} Gs.</td>
               <td class="py-2.5 px-3 font-bold whitespace-nowrap">${fmt(c.ultimo_reloj)}</td>
               <td class="py-2.5 px-3 whitespace-nowrap">

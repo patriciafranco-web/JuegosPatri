@@ -1717,12 +1717,38 @@ def jp_clientes_api():
     if request.method == "GET":
         q = request.args.get("q", "").strip()
         ciudad = request.args.get("ciudad", "").strip()
+        like_mes = time.strftime("%Y-%m") + "%"
 
         sql = """
             SELECT c.*,
                    COALESCE((SELECT reloj FROM jp_lecturas WHERE cliente_id = c.id ORDER BY id DESC LIMIT 1), 0) AS ultimo_reloj,
                    COALESCE((SELECT fecha FROM jp_lecturas WHERE cliente_id = c.id ORDER BY id DESC LIMIT 1), '') AS ultima_fecha,
-                   COALESCE((SELECT saldo_resultante FROM jp_lecturas WHERE cliente_id = c.id ORDER BY id DESC LIMIT 1), 0) AS saldo_actual
+                   COALESCE((SELECT saldo_resultante FROM jp_lecturas WHERE cliente_id = c.id ORDER BY id DESC LIMIT 1), 0) AS saldo_actual,
+                   CASE WHEN (
+                       EXISTS (
+                           SELECT 1 FROM jp_lecturas l
+                           WHERE l.cliente_id = c.id
+                             AND l.fecha LIKE ?
+                             AND COALESCE(l.observacion, '') NOT LIKE '%Migración inicial desde local%'
+                       )
+                       OR EXISTS (
+                           SELECT 1 FROM jp_fotos_cliente fc
+                           WHERE fc.cliente_id = c.id
+                             AND fc.fecha LIKE ?
+                       )
+                   ) THEN 1 ELSE 0 END AS visitada_mes,
+                   COALESCE((
+                       SELECT MAX(f) FROM (
+                           SELECT l.fecha AS f FROM jp_lecturas l
+                           WHERE l.cliente_id = c.id
+                             AND l.fecha LIKE ?
+                             AND COALESCE(l.observacion, '') NOT LIKE '%Migración inicial desde local%'
+                           UNION ALL
+                           SELECT fc.fecha AS f FROM jp_fotos_cliente fc
+                           WHERE fc.cliente_id = c.id
+                             AND fc.fecha LIKE ?
+                       )
+                   ), '') AS fecha_visita_mes
             FROM jp_clientes c
             WHERE c.activo = 1
         """
@@ -1738,7 +1764,7 @@ def jp_clientes_api():
         sql += " ORDER BY CAST(c.mesa_num AS INTEGER) ASC, c.mesa_num ASC"
 
         conn = get_db()
-        rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
+        rows = [dict(r) for r in conn.execute(sql, [like_mes, like_mes, like_mes, like_mes] + params).fetchall()]
         ciudades = [
             r["ciudad"] for r in conn.execute(
                 "SELECT DISTINCT ciudad FROM jp_clientes WHERE activo = 1 AND ciudad != '' ORDER BY ciudad"

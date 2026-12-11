@@ -254,6 +254,81 @@
         <div class="px-4 py-3 bg-slate-50 border-b font-black text-xs text-slate-700">COBROS CARGADOS HOY</div>
         <div id="dg-cobros" class="divide-y divide-slate-100 text-xs"></div>
       </div>
+
+      <!-- HISTORIAL MENSUAL Y POR CIUDAD -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">📅 Historial Mensual de Cobros y Gastos por Ciudad</h3>
+            <p class="text-xs text-slate-500">Consulta todo lo cobrado y gastado en el mes seleccionado, sin perderse al cambiar de día.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <select id="fin-mes" onchange="cargarFinanzas()" class="px-3 py-2 border border-slate-300 rounded-xl bg-slate-50 font-black">
+              <option value="">Mes actual</option>
+            </select>
+            <select id="fin-ciudad" onchange="cargarFinanzas()" class="px-3 py-2 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              <option value="">Todas las ciudades</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+            <span class="block text-[10px] font-black text-emerald-900 uppercase">Cobrado en el Mes</span>
+            <strong id="fin-mes-cobrado" class="text-base font-black text-emerald-700">0 Gs.</strong>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl">
+            <span class="block text-[10px] font-black text-rose-900 uppercase">Gastos en el Mes</span>
+            <strong id="fin-mes-gastos" class="text-base font-black text-rose-700">0 Gs.</strong>
+          </div>
+          <div class="bg-slate-900 text-white p-3 rounded-xl">
+            <span class="block text-[10px] font-black text-amber-400 uppercase">Neto del Mes</span>
+            <strong id="fin-mes-neto" class="text-base font-black text-emerald-400">0 Gs.</strong>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-black text-slate-700 uppercase mb-2">Resumen por Ciudad (Mes Seleccionado)</h4>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
+                <tr>
+                  <th class="py-2 px-3">Ciudad</th>
+                  <th class="py-2 px-3">Cobros</th>
+                  <th class="py-2 px-3">Total Cobrado</th>
+                  <th class="py-2 px-3">Gastos</th>
+                  <th class="py-2 px-3">Neto Ciudad</th>
+                </tr>
+              </thead>
+              <tbody id="fin-tabla-ciudades" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-black text-slate-700 uppercase mb-2">Detalle de Cobros del Mes</h4>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
+                <tr>
+                  <th class="py-2 px-3">Fecha</th>
+                  <th class="py-2 px-3">Mesa</th>
+                  <th class="py-2 px-3">Responsable</th>
+                  <th class="py-2 px-3">Ciudad</th>
+                  <th class="py-2 px-3">Reloj</th>
+                  <th class="py-2 px-3">Entrega</th>
+                </tr>
+              </thead>
+              <tbody id="fin-tabla-cobros-mes" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-black text-slate-700 uppercase mb-2">Detalle de Gastos / Movimientos del Mes</h4>
+          <div id="fin-lista-gastos-mes" class="divide-y divide-slate-100 border rounded-xl px-3 text-xs"></div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -846,7 +921,16 @@
     }
 
     async function cargarFinanzas() {
-      const res = await fetch('/api/jp/cobrador/rendicion');
+      const selMes = document.getElementById('fin-mes');
+      const selCiu = document.getElementById('fin-ciudad');
+      const mesParam = selMes ? selMes.value : '';
+      const ciuParam = selCiu ? selCiu.value : '';
+
+      const qs = new URLSearchParams();
+      if (mesParam) qs.set('mes', mesParam);
+      if (ciuParam) qs.set('ciudad', ciuParam);
+
+      const res = await fetch('/api/jp/cobrador/rendicion' + (qs.toString() ? '?' + qs.toString() : ''));
       if (!res.ok) return;
       const d = await res.json();
 
@@ -878,6 +962,67 @@
             </div>
           `).join('')
         : '<div class="p-4 text-center text-slate-400">Sin cobros cargados hoy.</div>';
+
+      if (selMes && Array.isArray(d.meses_disponibles)) {
+        const mesActual = d.mes || '';
+        selMes.innerHTML = d.meses_disponibles
+          .map(m => `<option value="${m}" ${m === mesActual ? 'selected' : ''}>${m}</option>`)
+          .join('');
+      }
+
+      if (selCiu) {
+        const ciudadesTodas = [...new Set([
+          ...mesas.map(m => (m.ciudad || '').trim()).filter(Boolean),
+          ...(d.resumen_ciudades || []).map(r => (r.ciudad || '').trim()).filter(Boolean)
+        ])].sort();
+        selCiu.innerHTML = '<option value="">Todas las ciudades</option>' +
+          ciudadesTodas.map(c => `<option value="${c}" ${c === ciuParam ? 'selected' : ''}>${c}</option>`).join('');
+      }
+
+      document.getElementById('fin-mes-cobrado').textContent = fmt(d.total_cobrado_mes) + ' Gs.';
+      document.getElementById('fin-mes-gastos').textContent = fmt(d.total_gastos_mes) + ' Gs.';
+      document.getElementById('fin-mes-neto').textContent = fmt(d.neto_mes) + ' Gs.';
+
+      const resCiu = d.resumen_ciudades || [];
+      document.getElementById('fin-tabla-ciudades').innerHTML = resCiu.length
+        ? resCiu.map(r => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-black text-slate-900">${r.ciudad}</td>
+              <td class="py-2 px-3">${fmt(r.cantidad_cobros)}</td>
+              <td class="py-2 px-3 font-bold text-emerald-700">${fmt(r.cobrado)} Gs.</td>
+              <td class="py-2 px-3 font-bold text-rose-700">${fmt(r.gastos)} Gs.</td>
+              <td class="py-2 px-3 font-black ${Number(r.neto) >= 0 ? 'text-slate-900' : 'text-rose-700'}">${fmt(r.neto)} Gs.</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" class="py-4 text-center text-slate-400">Sin movimientos en este mes.</td></tr>';
+
+      const cobMes = d.cobros_mes || [];
+      document.getElementById('fin-tabla-cobros-mes').innerHTML = cobMes.length
+        ? cobMes.map(c => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 whitespace-nowrap">${c.fecha}</td>
+              <td class="py-2 px-3 font-black whitespace-nowrap">Mesa ${c.mesa_num}</td>
+              <td class="py-2 px-3 font-bold">${c.senor}</td>
+              <td class="py-2 px-3 text-slate-600">${c.ciudad || '-'}</td>
+              <td class="py-2 px-3 font-bold whitespace-nowrap">${fmt(c.reloj)}</td>
+              <td class="py-2 px-3 font-black text-emerald-700 whitespace-nowrap">${fmt(c.entrega)} Gs.</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="6" class="py-4 text-center text-slate-400">Sin cobros registrados en este mes.</td></tr>';
+
+      const gasMes = d.gastos_mes || [];
+      document.getElementById('fin-lista-gastos-mes').innerHTML = gasMes.length
+        ? gasMes.map(g => `
+            <div class="py-2 flex justify-between items-center">
+              <div>
+                <span class="text-slate-400 mr-1.5">${g.fecha}</span>
+                <strong class="text-slate-900">${g.categoria}</strong>
+                <span class="text-slate-500">${g.ciudad ? ' • ' + g.ciudad : ''}${g.descripcion ? ' — ' + g.descripcion : ''}</span>
+              </div>
+              <strong class="text-rose-700">${fmt(g.monto)} Gs.</strong>
+            </div>
+          `).join('')
+        : '<div class="py-3 text-slate-400">Sin gastos registrados en este mes.</div>';
     }
 
     async function guardarGastoDuena(e) {

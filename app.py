@@ -2041,30 +2041,102 @@ def jp_cobrador_cargar():
 @jp_login_required
 def jp_cobrador_rendicion():
     hoy = time.strftime("%Y-%m-%d")
+    mes = (request.args.get("mes") or time.strftime("%Y-%m")).strip()
+    ciudad = (request.args.get("ciudad") or "").strip()
+    like_mes = f"{mes}%"
+
     conn = get_db()
-    cobros = [dict(r) for r in conn.execute("""
+
+    cobros_hoy = [dict(r) for r in conn.execute("""
         SELECT l.id, l.fecha, l.reloj, l.cant_jug, l.total_gs, l.entrega, l.saldo_resultante, l.observacion,
                c.mesa_num, c.senor, c.ciudad
         FROM jp_lecturas l
         JOIN jp_clientes c ON c.id = l.cliente_id
         WHERE l.fecha = ?
+          AND COALESCE(l.observacion, '') NOT LIKE '%Migración inicial desde local%'
         ORDER BY l.id DESC
     """, (hoy,)).fetchall()]
 
-    gastos = [dict(r) for r in conn.execute(
+    gastos_hoy = [dict(r) for r in conn.execute(
         "SELECT * FROM jp_gastos_gira WHERE fecha = ? ORDER BY id DESC", (hoy,)
     ).fetchall()]
+
+    sql_cobros_mes = """
+        SELECT l.id, l.fecha, l.reloj, l.cant_jug, l.total_gs, l.entrega, l.saldo_resultante, l.observacion,
+               c.mesa_num, c.senor, c.ciudad
+        FROM jp_lecturas l
+        JOIN jp_clientes c ON c.id = l.cliente_id
+        WHERE l.fecha LIKE ?
+          AND COALESCE(l.observacion, '') NOT LIKE '%Migración inicial desde local%'
+    """
+    params_cobros_mes = [like_mes]
+    if ciudad:
+        sql_cobros_mes += " AND c.ciudad = ?"
+        params_cobros_mes.append(ciudad)
+    sql_cobros_mes += " ORDER BY l.fecha DESC, l.id DESC"
+    cobros_mes = [dict(r) for r in conn.execute(sql_cobros_mes, params_cobros_mes).fetchall()]
+
+    sql_gastos_mes = "SELECT * FROM jp_gastos_gira WHERE fecha LIKE ?"
+    params_gastos_mes = [like_mes]
+    if ciudad:
+        sql_gastos_mes += " AND ciudad = ?"
+        params_gastos_mes.append(ciudad)
+    sql_gastos_mes += " ORDER BY fecha DESC, id DESC"
+    gastos_mes = [dict(r) for r in conn.execute(sql_gastos_mes, params_gastos_mes).fetchall()]
+
+    resumen_map = {}
+    for cb in cobros_mes:
+        ciu = (cb.get("ciudad") or "Sin ciudad").strip()
+        if ciu not in resumen_map:
+            resumen_map[ciu] = {"ciudad": ciu, "cobrado": 0, "gastos": 0, "neto": 0, "cantidad_cobros": 0}
+        resumen_map[ciu]["cobrado"] += int(cb.get("entrega") or 0)
+        resumen_map[ciu]["cantidad_cobros"] += 1
+
+    for gs in gastos_mes:
+        ciu = (gs.get("ciudad") or "Sin ciudad").strip()
+        if ciu not in resumen_map:
+            resumen_map[ciu] = {"ciudad": ciu, "cobrado": 0, "gastos": 0, "neto": 0, "cantidad_cobros": 0}
+        resumen_map[ciu]["gastos"] += int(gs.get("monto") or 0)
+
+    for item in resumen_map.values():
+        item["neto"] = item["cobrado"] - item["gastos"]
+
+    resumen_ciudades = sorted(resumen_map.values(), key=lambda x: x["cobrado"], reverse=True)
+
+    meses_rows = conn.execute("""
+        SELECT DISTINCT substr(fecha, 1, 7) AS mes FROM jp_lecturas WHERE fecha LIKE '____-__%'
+        UNION
+        SELECT DISTINCT substr(fecha, 1, 7) AS mes FROM jp_gastos_gira WHERE fecha LIKE '____-__%'
+        ORDER BY mes DESC
+    """).fetchall()
+    meses_disponibles = [r["mes"] for r in meses_rows if r["mes"]]
+    if mes not in meses_disponibles:
+        meses_disponibles.insert(0, mes)
+
     conn.close()
 
-    total_cobrado = sum(c["entrega"] for c in cobros)
-    total_gastos = sum(g["monto"] for g in gastos)
+    total_cobrado_hoy = sum(int(c["entrega"] or 0) for c in cobros_hoy)
+    total_gastos_hoy = sum(int(g["monto"] or 0) for g in gastos_hoy)
+
+    total_cobrado_mes = sum(int(c["entrega"] or 0) for c in cobros_mes)
+    total_gastos_mes = sum(int(g["monto"] or 0) for g in gastos_mes)
+
     return jsonify({
         "fecha": hoy,
-        "total_cobrado": total_cobrado,
-        "total_gastos": total_gastos,
-        "neto_a_rendir": total_cobrado - total_gastos,
-        "cobros": cobros,
-        "gastos": gastos
+        "mes": mes,
+        "ciudad": ciudad,
+        "meses_disponibles": meses_disponibles,
+        "total_cobrado": total_cobrado_hoy,
+        "total_gastos": total_gastos_hoy,
+        "neto_a_rendir": total_cobrado_hoy - total_gastos_hoy,
+        "total_cobrado_mes": total_cobrado_mes,
+        "total_gastos_mes": total_gastos_mes,
+        "neto_mes": total_cobrado_mes - total_gastos_mes,
+        "resumen_ciudades": resumen_ciudades,
+        "cobros": cobros_hoy,
+        "gastos": gastos_hoy,
+        "cobros_mes": cobros_mes,
+        "gastos_mes": gastos_mes
     })
 
 

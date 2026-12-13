@@ -7,6 +7,28 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden !important; }
+      #modal-pdf-renovacion, #modal-pdf-renovacion * { visibility: visible !important; }
+      #modal-pdf-renovacion {
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .no-print { display: none !important; }
+      .pdf-sheet {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        padding: 0 !important;
+      }
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+    }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
 
@@ -99,11 +121,15 @@
         class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
         💸 Rendición, Gastos y Proyección Mensual
       </button>
+      <button id="btn-tab-renovacion" type="button" onclick="cambiarTab('renovacion')"
+        class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
+        🛠️ Renovación y PDF Funcionarios
+      </button>
     </div>
 
     <!-- TAB 1: MESAS Y FICHAS DE COBRO -->
     <section id="sec-mesas" class="space-y-3">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3 text-sm">
         <input id="f-buscar" type="text" oninput="renderizarMesas()"
           placeholder="Buscar por N° mesa, responsable, ciudad o local..."
           class="md:col-span-2 px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50" />
@@ -114,11 +140,19 @@
         <select id="f-estado" onchange="renderizarMesas()"
           class="px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 font-semibold">
           <option value="todas">Todas las mesas</option>
+          <option value="mas_jugadas">🔥 Más jugadas (ranking)</option>
+          <option value="lista_renovacion">🛠️ En seguimiento renovación</option>
           <option value="visitada_mes">Visitadas este mes</option>
           <option value="sin_visita_mes">Sin visitar este mes</option>
           <option value="con_saldo">Con saldo pendiente</option>
           <option value="sin_gps">Sin ubicación GPS</option>
           <option value="sin_tel">Sin teléfono / contacto</option>
+        </select>
+        <select id="f-orden" onchange="renderizarMesas()"
+          class="px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 font-semibold">
+          <option value="mesa_asc">Orden: N° Mesa</option>
+          <option value="jug_mes_desc">Orden: Más juegos / mes</option>
+          <option value="prom_jug_desc">Orden: Mayor prom. / visita</option>
         </select>
       </div>
 
@@ -130,6 +164,7 @@
                 <th class="py-3 px-3">Mesa</th>
                 <th class="py-3 px-3">Responsable / Contacto</th>
                 <th class="py-3 px-3">Ciudad / Local</th>
+                <th class="py-3 px-3">Rendimiento (Mes / Prom.)</th>
                 <th class="py-3 px-3">Tarifa</th>
                 <th class="py-3 px-3">Reloj</th>
                 <th class="py-3 px-3">Saldo</th>
@@ -331,7 +366,119 @@
       </div>
     </section>
 
+    <!-- TAB 4: RENOVACIÓN DE BILLARES Y PDF PARA FUNCIONARIOS -->
+    <section id="sec-renovacion" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">🛠️ Plan de Renovación por Ciudad y Hoja PDF para Funcionarios</h3>
+            <p class="text-xs text-slate-500">Identifica los billares con mayor movimiento por ciudad, arma tu lista de seguimiento y genera el PDF de campo.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <button type="button" onclick="autoSeleccionarTopPorCiudad()"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-xl font-black">
+              ⭐ Auto-marcar Top por Ciudad
+            </button>
+            <button type="button" onclick="abrirPdfRenovacion()"
+              class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-black shadow">
+              📄 Generar PDF / Imprimir Lista
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Ciudad a Planificar</label>
+            <select id="ren-ciudad" onchange="renderizarRenovacion()"
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              <option value="">Todas las ciudades</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Criterio de Ranking</label>
+            <select id="ren-criterio" onchange="renderizarRenovacion()"
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              <option value="jug_mes">Más juegos en el mes</option>
+              <option value="prom_jug">Mayor promedio por visita</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Top por Ciudad</label>
+            <select id="ren-top-n" onchange="renderizarRenovacion()"
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              <option value="0">Todas las mesas</option>
+              <option value="5" selected>Top 5 por ciudad</option>
+              <option value="10">Top 10 por ciudad</option>
+              <option value="15">Top 15 por ciudad</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Mostrar</label>
+            <select id="ren-solo-seguimiento" onchange="renderizarRenovacion()"
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              <option value="ranking">Ranking de rendimiento</option>
+              <option value="seguimiento">Solo en lista de renovación</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-900 text-white uppercase text-[11px]">
+              <tr>
+                <th class="py-3 px-3">Rank</th>
+                <th class="py-3 px-3">Mesa / Responsable</th>
+                <th class="py-3 px-3">Ciudad / Local / Tel.</th>
+                <th class="py-3 px-3">Juegos Mes</th>
+                <th class="py-3 px-3">Prom. / Visita</th>
+                <th class="py-3 px-3">Saldo</th>
+                <th class="py-3 px-3">Estado Renovación</th>
+                <th class="py-3 px-3">Nota / Seguimiento</th>
+                <th class="py-3 px-3 text-right">Lista</th>
+              </tr>
+            </thead>
+            <tbody id="ren-tabla" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <!-- MODAL / VISTA DE IMPRESIÓN PDF PARA FUNCIONARIOS -->
+  <div id="modal-pdf-renovacion" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-3 overflow-y-auto">
+    <div class="pdf-sheet bg-white rounded-2xl max-w-5xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h3 class="text-base font-black text-slate-900">📄 Vista Previa PDF — Hoja de Renovación para Funcionarios</h3>
+          <p class="text-xs text-slate-500">Usa "Imprimir / Guardar PDF" y elige "Guardar como PDF" en el destino de impresión.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-4 py-2 rounded-xl">
+            🖨️ Imprimir / Guardar PDF
+          </button>
+          <button type="button" onclick="cerrarPdfRenovacion()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-black px-3 py-2 rounded-xl">
+            ✕ Cerrar
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 text-xs">
+        <div>
+          <strong class="text-sm font-black text-slate-900">JUEGOS PATRI — PLANILLA DE RENOVACIÓN DE BILLARES</strong>
+          <div id="pdf-subtitulo" class="text-slate-600 mt-0.5"></div>
+        </div>
+        <div class="text-right text-slate-600">
+          <div>Funcionario / Equipo: _______________________</div>
+          <div class="mt-1">Fecha entrega: <span id="pdf-fecha"></span></div>
+        </div>
+      </div>
+
+      <div id="pdf-contenido" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
 
   <!-- MODAL FICHA DE COBRO, LECTURAS Y FOTOS DE LA MESA -->
   <div id="modal-ficha" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3">
@@ -470,6 +617,7 @@
     const fmt = (n) => Number(n || 0).toLocaleString('es-PY');
     const PARQUE_TOTAL = 400;
     const ALQUILADAS_BASE = 210;
+    const STORAGE_REN_KEY = 'jp_renovacion_seguimiento_v1';
 
     let mesas = [];
     let mesaActiva = null;
@@ -477,27 +625,108 @@
     let capaMarcadores = null;
     let origenCoords = null;
     let paradasOrdenadas = [];
+    let seguimientoRen = cargarSeguimientoLocal();
+
+    function cargarSeguimientoLocal() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_REN_KEY) || '{}') || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function guardarSeguimientoLocal() {
+      try {
+        localStorage.setItem(STORAGE_REN_KEY, JSON.stringify(seguimientoRen));
+      } catch (_) {}
+    }
+
+    function getRenInfo(id) {
+      return seguimientoRen[String(id)] || {
+        incluida: false,
+        estado: 'Prioridad renovación',
+        nota: ''
+      };
+    }
+
+    function toggleRenovacion(id) {
+      const key = String(id);
+      const actual = getRenInfo(id);
+      seguimientoRen[key] = {
+        ...actual,
+        incluida: !actual.incluida
+      };
+      guardarSeguimientoLocal();
+      renderizarMesas();
+      renderizarRenovacion();
+    }
+
+    function setEstadoRenovacion(id, estado) {
+      const key = String(id);
+      const actual = getRenInfo(id);
+      seguimientoRen[key] = {
+        ...actual,
+        incluida: true,
+        estado
+      };
+      guardarSeguimientoLocal();
+      renderizarRenovacion();
+    }
+
+    function setNotaRenovacion(id, nota) {
+      const key = String(id);
+      const actual = getRenInfo(id);
+      seguimientoRen[key] = {
+        ...actual,
+        nota
+      };
+      guardarSeguimientoLocal();
+    }
+
+    function autoSeleccionarTopPorCiudad() {
+      const porCiudad = {};
+      [...mesas]
+        .sort((a, b) => Number(b.jug_mes || 0) - Number(a.jug_mes || 0) || Number(b.prom_jug_visita || 0) - Number(a.prom_jug_visita || 0))
+        .forEach(m => {
+          const ciu = (m.ciudad || 'Sin ciudad').trim();
+          porCiudad[ciu] = porCiudad[ciu] || [];
+          if (porCiudad[ciu].length < 5 && (Number(m.jug_mes || 0) > 0 || Number(m.prom_jug_visita || 0) > 0)) {
+            porCiudad[ciu].push(m);
+            const actual = getRenInfo(m.id);
+            seguimientoRen[String(m.id)] = {
+              ...actual,
+              incluida: true,
+              estado: actual.incluida ? actual.estado : 'Prioridad renovación'
+            };
+          }
+        });
+      guardarSeguimientoLocal();
+      renderizarMesas();
+      renderizarRenovacion();
+      alert('Se marcaron las mesas con mayor movimiento en cada ciudad para seguimiento de renovación.');
+    }
 
     function cambiarTab(tab) {
       document.getElementById('sec-mesas').classList.toggle('hidden', tab !== 'mesas');
       document.getElementById('sec-mapa').classList.toggle('hidden', tab !== 'mapa');
       document.getElementById('sec-finanzas').classList.toggle('hidden', tab !== 'finanzas');
+      document.getElementById('sec-renovacion').classList.toggle('hidden', tab !== 'renovacion');
 
-      document.getElementById('btn-tab-mesas').className = tab === 'mesas'
-        ? 'px-4 py-2.5 rounded-xl bg-slate-900 text-white'
-        : 'px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200';
-      document.getElementById('btn-tab-mapa').className = tab === 'mapa'
-        ? 'px-4 py-2.5 rounded-xl bg-slate-900 text-white'
-        : 'px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200';
-      document.getElementById('btn-tab-finanzas').className = tab === 'finanzas'
-        ? 'px-4 py-2.5 rounded-xl bg-slate-900 text-white'
-        : 'px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200';
+      const tabs = ['mesas', 'mapa', 'finanzas', 'renovacion'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`btn-tab-${t}`);
+        if (!btn) return;
+        btn.className = t === tab
+          ? 'px-4 py-2.5 rounded-xl bg-slate-900 text-white'
+          : 'px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
 
       if (tab === 'mapa') construirRecorrido();
       if (tab === 'finanzas') {
         cargarFinanzas();
         calcularProyeccion();
       }
+      if (tab === 'renovacion') renderizarRenovacion();
     }
 
     async function cargarDuena() {
@@ -517,12 +746,22 @@
       selCiudad.innerHTML = '<option value="">Todas las ciudades</option>' +
         (data.ciudades || []).map(c => `<option value="${c}" ${c === actual ? 'selected' : ''}>${c}</option>`).join('');
 
+      const selRenCiudad = document.getElementById('ren-ciudad');
+      const actualRen = selRenCiudad ? selRenCiudad.value : '';
+      if (selRenCiudad) {
+        selRenCiudad.innerHTML = '<option value="">Todas las ciudades</option>' +
+          (data.ciudades || []).map(c => `<option value="${c}" ${c === actualRen ? 'selected' : ''}>${c}</option>`).join('');
+      }
+
       renderAlertas();
       renderizarMesas();
       cargarFinanzas();
       calcularProyeccion();
       if (!document.getElementById('sec-mapa').classList.contains('hidden')) {
         construirRecorrido();
+      }
+      if (!document.getElementById('sec-renovacion').classList.contains('hidden')) {
+        renderizarRenovacion();
       }
     }
 
@@ -559,9 +798,12 @@
       const q = (document.getElementById('f-buscar').value || '').trim().toLowerCase();
       const ciudad = document.getElementById('f-ciudad').value;
       const estado = document.getElementById('f-estado').value;
+      const orden = document.getElementById('f-orden') ? document.getElementById('f-orden').value : 'mesa_asc';
 
-      const filtradas = mesas.filter(c => {
+      let filtradas = mesas.filter(c => {
         if (ciudad && (c.ciudad || '').trim() !== ciudad) return false;
+        if (estado === 'mas_jugadas' && Number(c.jug_mes || 0) <= 0 && Number(c.prom_jug_visita || 0) <= 0) return false;
+        if (estado === 'lista_renovacion' && !getRenInfo(c.id).incluida) return false;
         if (estado === 'visitada_mes' && Number(c.visitada_mes || 0) !== 1) return false;
         if (estado === 'sin_visita_mes' && Number(c.visitada_mes || 0) === 1) return false;
         if (estado === 'con_saldo' && Number(c.saldo_actual || 0) <= 0) return false;
@@ -575,13 +817,21 @@
                String(c.calle || '').toLowerCase().includes(q);
       });
 
+      if (estado === 'mas_jugadas' || orden === 'jug_mes_desc') {
+        filtradas = [...filtradas].sort((a, b) => Number(b.jug_mes || 0) - Number(a.jug_mes || 0) || Number(b.prom_jug_visita || 0) - Number(a.prom_jug_visita || 0));
+      } else if (orden === 'prom_jug_desc') {
+        filtradas = [...filtradas].sort((a, b) => Number(b.prom_jug_visita || 0) - Number(a.prom_jug_visita || 0) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
+      }
+
       const conSaldo = filtradas.filter(c => Number(c.saldo_actual || 0) > 0);
       const totalSaldo = conSaldo.reduce((s, c) => s + Number(c.saldo_actual || 0), 0);
       document.getElementById('d-saldo-total').textContent = fmt(totalSaldo) + ' Gs.';
       document.getElementById('d-deudores-cnt').textContent = `${fmt(conSaldo.length)} mesa(s) con saldo`;
 
       document.getElementById('d-tabla-mesas').innerHTML = filtradas.length
-        ? filtradas.map(c => `
+        ? filtradas.map(c => {
+            const ren = getRenInfo(c.id);
+            return `
             <tr class="hover:bg-slate-50">
               <td class="py-2.5 px-3 font-black whitespace-nowrap">Mesa ${c.mesa_num}</td>
               <td class="py-2.5 px-3">
@@ -596,6 +846,10 @@
                     : `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Sin visita este mes</span>`}
                 </div>
               </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="font-black text-slate-900">${fmt(c.jug_mes || 0)} jug./mes</div>
+                <div class="text-[11px] text-slate-500">Prom: ${fmt(c.prom_jug_visita || 0)} / visita</div>
+              </td>
               <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${fmt(c.tarifa)} Gs.</td>
               <td class="py-2.5 px-3 font-bold whitespace-nowrap">${fmt(c.ultimo_reloj)}</td>
               <td class="py-2.5 px-3 whitespace-nowrap">
@@ -609,13 +863,172 @@
                   : `<span class="text-slate-400">Sin GPS</span>`}
               </td>
               <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                <button type="button" onclick="toggleRenovacion(${c.id})" class="${ren.incluida ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-bold">${ren.incluida ? '★ Renovar' : '+ Renovar'}</button>
                 <button type="button" onclick="abrirFicha(${c.id})" class="bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1 rounded font-bold">Ficha / Fotos</button>
                 <button type="button" onclick="abrirModalMesa(${c.id})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded font-bold">Editar</button>
                 <button type="button" onclick="borrarMesaDuena(${c.id}, '${c.mesa_num}', '${String(c.senor || '').replace(/'/g, '')}')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded font-bold">Dar de baja</button>
               </td>
             </tr>
-          `).join('')
-        : '<tr><td colspan="8" class="py-6 text-center text-slate-400">No hay mesas que coincidan con el filtro.</td></tr>';
+          `;
+          }).join('')
+        : '<tr><td colspan="9" class="py-6 text-center text-slate-400">No hay mesas que coincidan con el filtro.</td></tr>';
+    }
+
+    function obtenerListaRenovacionFiltrada() {
+      const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
+      const criterio = document.getElementById('ren-criterio') ? document.getElementById('ren-criterio').value : 'jug_mes';
+      const topN = Number(document.getElementById('ren-top-n') ? document.getElementById('ren-top-n').value : 5);
+      const modo = document.getElementById('ren-solo-seguimiento') ? document.getElementById('ren-solo-seguimiento').value : 'ranking';
+
+      const scoreFn = (m) => criterio === 'prom_jug'
+        ? Number(m.prom_jug_visita || 0)
+        : Number(m.jug_mes || 0);
+
+      let base = mesas.filter(m => !ciudadSel || (m.ciudad || '').trim() === ciudadSel);
+      if (modo === 'seguimiento') {
+        base = base.filter(m => getRenInfo(m.id).incluida);
+      }
+
+      const agrupado = {};
+      base.forEach(m => {
+        const ciu = (m.ciudad || 'Sin ciudad').trim();
+        agrupado[ciu] = agrupado[ciu] || [];
+        agrupado[ciu].push(m);
+      });
+
+      const resultado = [];
+      Object.keys(agrupado).sort().forEach(ciu => {
+        const ordenadas = [...agrupado[ciu]].sort((a, b) => scoreFn(b) - scoreFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
+        const cortadas = (modo === 'ranking' && topN > 0) ? ordenadas.slice(0, topN) : ordenadas;
+        cortadas.forEach((m, idx) => {
+          resultado.push({ ...m, rankCiudad: idx + 1, ciudadGrupo: ciu });
+        });
+      });
+
+      return resultado;
+    }
+
+    function renderizarRenovacion() {
+      const lista = obtenerListaRenovacionFiltrada();
+      const tbody = document.getElementById('ren-tabla');
+      if (!tbody) return;
+
+      tbody.innerHTML = lista.length
+        ? lista.map(m => {
+            const ren = getRenInfo(m.id);
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3 font-black whitespace-nowrap">#${m.rankCiudad}</td>
+                <td class="py-2.5 px-3">
+                  <div class="font-black text-slate-900">Mesa ${m.mesa_num}</div>
+                  <div class="font-semibold text-slate-700">${m.senor}</div>
+                </td>
+                <td class="py-2.5 px-3 text-slate-600">
+                  <div class="font-bold text-slate-800">${m.ciudad || 'Sin ciudad'} ${m.lugar ? '• ' + m.lugar : ''}</div>
+                  <div class="text-[11px] text-slate-500">${m.calle || 'Sin teléfono'}</div>
+                </td>
+                <td class="py-2.5 px-3 font-black text-emerald-700 whitespace-nowrap">${fmt(m.jug_mes || 0)}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${fmt(m.prom_jug_visita || 0)}</td>
+                <td class="py-2.5 px-3 font-bold whitespace-nowrap">${fmt(m.saldo_actual || 0)} Gs.</td>
+                <td class="py-2.5 px-3">
+                  <select onchange="setEstadoRenovacion(${m.id}, this.value)" class="px-2 py-1 border rounded-lg bg-slate-50 font-bold text-xs">
+                    <option value="Prioridad renovación" ${ren.estado === 'Prioridad renovación' ? 'selected' : ''}>Prioridad renovación</option>
+                    <option value="En seguimiento" ${ren.estado === 'En seguimiento' ? 'selected' : ''}>En seguimiento</option>
+                    <option value="Pendiente de evaluar" ${ren.estado === 'Pendiente de evaluar' ? 'selected' : ''}>Pendiente de evaluar</option>
+                    <option value="Renovada" ${ren.estado === 'Renovada' ? 'selected' : ''}>Renovada</option>
+                  </select>
+                </td>
+                <td class="py-2.5 px-3">
+                  <input type="text" value="${(ren.nota || '').replace(/"/g, '&quot;')}" oninput="setNotaRenovacion(${m.id}, this.value)"
+                    placeholder="Ej: Cambiar paño / mesa nueva" class="w-44 px-2 py-1 border rounded-lg text-xs bg-slate-50" />
+                </td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                  <button type="button" onclick="toggleRenovacion(${m.id})"
+                    class="${ren.incluida ? 'bg-rose-100 text-rose-800 hover:bg-rose-200' : 'bg-emerald-600 text-white hover:bg-emerald-500'} px-2.5 py-1 rounded font-bold">
+                    ${ren.incluida ? 'Quitar' : 'Agregar'}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="9" class="py-6 text-center text-slate-400">No hay mesas para mostrar con este filtro.</td></tr>';
+    }
+
+    function abrirPdfRenovacion() {
+      const lista = obtenerListaRenovacionFiltrada();
+      const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
+      document.getElementById('pdf-subtitulo').textContent =
+        `Alcance: ${ciudadSel || 'Todas las ciudades'} • Total de mesas en planilla: ${lista.length}`;
+      document.getElementById('pdf-fecha').textContent = new Date().toLocaleDateString('es-PY');
+
+      const porCiudad = {};
+      lista.forEach(item => {
+        const ciu = item.ciudadGrupo || (item.ciudad || 'Sin ciudad').trim();
+        porCiudad[ciu] = porCiudad[ciu] || [];
+        porCiudad[ciu].push(item);
+      });
+
+      const cont = document.getElementById('pdf-contenido');
+      if (!lista.length) {
+        cont.innerHTML = '<div class="p-6 text-center text-slate-500 border rounded-xl">No hay mesas seleccionadas para generar la hoja PDF.</div>';
+      } else {
+        cont.innerHTML = Object.keys(porCiudad).map(ciu => `
+          <div class="space-y-1.5">
+            <div class="bg-slate-100 px-3 py-1.5 rounded-lg font-black text-slate-900 flex justify-between">
+              <span>📍 CIUDAD: ${ciu.toUpperCase()}</span>
+              <span>${porCiudad[ciu].length} mesa(s)</span>
+            </div>
+            <div class="overflow-x-auto border rounded-xl">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead class="bg-slate-800 text-white uppercase text-[10px]">
+                  <tr>
+                    <th class="py-1.5 px-2">Hecho</th>
+                    <th class="py-1.5 px-2">Orden</th>
+                    <th class="py-1.5 px-2">Mesa</th>
+                    <th class="py-1.5 px-2">Responsable / Tel.</th>
+                    <th class="py-1.5 px-2">Local / GPS</th>
+                    <th class="py-1.5 px-2">Juegos Mes / Prom.</th>
+                    <th class="py-1.5 px-2">Estado / Nota</th>
+                    <th class="py-1.5 px-2">Reloj Cambio / Obs. Funcionario</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${porCiudad[ciu].map(m => {
+                    const ren = getRenInfo(m.id);
+                    return `
+                      <tr>
+                        <td class="py-2 px-2 text-center font-black">☐</td>
+                        <td class="py-2 px-2 font-black">#${m.rankCiudad}</td>
+                        <td class="py-2 px-2 font-black">Mesa ${m.mesa_num}</td>
+                        <td class="py-2 px-2">
+                          <div class="font-bold">${m.senor}</div>
+                          <div class="text-[10px] text-slate-600">${m.calle || 'Sin tel.'}</div>
+                        </td>
+                        <td class="py-2 px-2">
+                          <div>${m.lugar || '-'}</div>
+                          <div class="text-[10px] text-slate-600">${(m.maps_url || '').trim() ? 'Con GPS' : 'Sin GPS'}</div>
+                        </td>
+                        <td class="py-2 px-2 font-bold">${fmt(m.jug_mes || 0)} / prom. ${fmt(m.prom_jug_visita || 0)}</td>
+                        <td class="py-2 px-2">
+                          <div class="font-bold">${ren.estado}</div>
+                          <div class="text-[10px] text-slate-600">${ren.nota || ''}</div>
+                        </td>
+                        <td class="py-2 px-2 text-slate-500">Reloj: ________ | Obs: ______________</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('modal-pdf-renovacion').classList.remove('hidden');
+    }
+
+    function cerrarPdfRenovacion() {
+      document.getElementById('modal-pdf-renovacion').classList.add('hidden');
     }
 
     function distanciaKm(a, b) {

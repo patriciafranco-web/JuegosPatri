@@ -30,118 +30,118 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col font-sans antialiased">
 
   <!-- CABECERA MODO DUEÑA -->
-  <header class="bg-slate-950 text-white px-4 py-3 shadow-lg sticky top-0 z-30 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <span class="bg-amber-500 text-slate-950 font-black px-2.5 py-1 rounded-lg text-sm">JP</span>
+  <header class="bg-slate-950 text-white px-4 py-3.5 shadow-sm sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="bg-slate-800 border border-slate-700 text-amber-400 font-black px-2.5 py-1.5 rounded-lg text-xs tracking-wider">JP</span>
         <div>
-          <h1 class="font-black text-sm leading-tight tracking-wide">MODO DUEÑA — JUEGOS PATRI</h1>
-          <p class="text-[11px] text-slate-400">Control general de parque de mesas, fichas de cobro, fotos, rutas y gastos</p>
+          <h1 class="font-bold text-sm leading-tight tracking-wide uppercase">Modo Dueña — Juegos Patri</h1>
+          <p class="text-[11px] text-slate-400">Control de parque de mesas, fichas de cobro, rutas, finanzas y renovación</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-        <button type="button" onclick="abrirModalMesa()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg font-black">
-          + Nueva Mesa
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <button type="button" onclick="abrirModalMesa()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3.5 py-2 rounded-lg font-bold transition">
+          Nueva Mesa
         </button>
-        <a href="/cobrador" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg">
-          📱 Modo Cobrador
+        <a href="/cobrador" class="bg-slate-800 hover:bg-slate-700 text-slate-100 px-3 py-2 rounded-lg transition">
+          Modo Cobrador
         </a>
-        <a href="/cobrador/qr-etiquetas" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg">
-          🖨️ Etiquetas QR
+        <a href="/cobrador/qr-etiquetas" class="bg-slate-800 hover:bg-slate-700 text-slate-100 px-3 py-2 rounded-lg transition">
+          Etiquetas QR
         </a>
-        <a href="/acceso" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-lg font-black">
-          🔀 Doble Acceso
+        <a href="/acceso" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-lg font-bold transition">
+          Doble Acceso
         </a>
-        <a href="/cobrador/logout" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-2 rounded-lg">
+        <a href="/cobrador/logout" class="bg-rose-900/80 hover:bg-rose-800 text-rose-100 px-3 py-2 rounded-lg transition">
           Salir
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl w-full mx-auto p-4 space-y-4 flex-1">
+  <main class="max-w-7xl w-full mx-auto p-4 md:p-6 space-y-5 flex-1">
 
-    <!-- RESUMEN EJECUTIVO DE PARQUE Y COBRANZA -->
+    <!-- RESUMEN EJECUTIVO -->
     <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-[10px] font-black text-slate-400 uppercase">Parque Total</span>
+      <div class="bg-white p-4 rounded-xl border border-slate-200">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Parque Total</span>
         <strong id="d-parque-total" class="block text-xl font-black text-slate-900 mt-1">400</strong>
-        <span class="text-[10px] text-slate-500">Mesas registradas</span>
+        <span class="text-[11px] text-slate-500">Mesas registradas</span>
       </div>
 
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-[10px] font-black text-slate-400 uppercase">Alquiladas Hoy</span>
+      <div class="bg-white p-4 rounded-xl border border-slate-200">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Alquiladas Hoy</span>
         <strong id="d-alquiladas" class="block text-xl font-black text-emerald-700 mt-1">210</strong>
-        <span id="d-libres-txt" class="text-[10px] text-slate-500">190 disponibles/depósito</span>
+        <span id="d-libres-txt" class="text-[11px] text-slate-500">190 disponibles / taller</span>
       </div>
 
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-[10px] font-black text-slate-400 uppercase">Saldo a Cobrar</span>
+      <div class="bg-white p-4 rounded-xl border border-slate-200">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Saldo a Cobrar</span>
         <strong id="d-saldo-total" class="block text-lg font-black text-amber-700 mt-1">0 Gs.</strong>
-        <span id="d-deudores-cnt" class="text-[10px] text-slate-500">0 mesas con saldo</span>
+        <span id="d-deudores-cnt" class="text-[11px] text-slate-500">0 mesas con saldo</span>
       </div>
 
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-[10px] font-black text-slate-400 uppercase">Cobrado Hoy</span>
+      <div class="bg-white p-4 rounded-xl border border-slate-200">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Cobrado Hoy</span>
         <strong id="d-cobrado-hoy" class="block text-lg font-black text-emerald-700 mt-1">0 Gs.</strong>
-        <span class="text-[10px] text-slate-500">Entregas del día</span>
+        <span class="text-[11px] text-slate-500">Entregas del día</span>
       </div>
 
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-[10px] font-black text-slate-400 uppercase">Gastos Hoy</span>
+      <div class="bg-white p-4 rounded-xl border border-slate-200">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Gastos Hoy</span>
         <strong id="d-gastos-hoy" class="block text-lg font-black text-rose-700 mt-1">0 Gs.</strong>
-        <span class="text-[10px] text-slate-500">Combustible / ruta</span>
+        <span class="text-[11px] text-slate-500">Combustible / ruta</span>
       </div>
 
-      <div class="bg-slate-900 text-white p-3.5 rounded-2xl shadow-sm">
-        <span class="text-[10px] font-black text-amber-400 uppercase">Neto Hoy</span>
+      <div class="bg-slate-900 text-white p-4 rounded-xl border border-slate-800">
+        <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Neto Hoy</span>
         <strong id="d-neto-hoy" class="block text-lg font-black text-emerald-400 mt-1">0 Gs.</strong>
-        <span class="text-[10px] text-slate-400">Caja del día</span>
+        <span class="text-[11px] text-slate-400">Caja del día</span>
       </div>
     </section>
 
-    <!-- ALERTAS OPERATIVAS DE DUEÑA -->
+    <!-- ALERTAS OPERATIVAS -->
     <section id="d-alertas" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></section>
 
-    <!-- PESTAÑAS DE MODO DUEÑA -->
-    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm text-xs font-black">
+    <!-- NAVEGACIÓN PRINCIPAL -->
+    <nav class="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200 text-xs font-bold">
       <button id="btn-tab-mesas" type="button" onclick="cambiarTab('mesas')"
-        class="px-4 py-2.5 rounded-xl bg-slate-900 text-white">
-        🎱 Mesas, Fichas, Fotos y Ubicaciones
+        class="px-4 py-2.5 rounded-lg bg-slate-900 text-white transition">
+        Mesas y Fichas
       </button>
       <button id="btn-tab-mapa" type="button" onclick="cambiarTab('mapa')"
-        class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
-        🗺️ Mapa GPS y Recorrido por Ciudad
+        class="px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        Mapa GPS y Rutas
       </button>
       <button id="btn-tab-finanzas" type="button" onclick="cambiarTab('finanzas')"
-        class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
-        💸 Rendición, Gastos y Proyección Mensual
+        class="px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        Rendición y Mensual
       </button>
       <button id="btn-tab-renovacion" type="button" onclick="cambiarTab('renovacion')"
-        class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
-        🛠️ Renovación y PDF Funcionarios
+        class="px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        Renovación (Tandas de 4)
       </button>
-    </div>
+    </nav>
 
     <!-- TAB 1: MESAS Y FICHAS DE COBRO -->
     <section id="sec-mesas" class="space-y-3">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3 text-sm">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
         <input id="f-buscar" type="text" oninput="renderizarMesas()"
           placeholder="Buscar por N° mesa, responsable, ciudad o local..."
-          class="md:col-span-2 px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50" />
+          class="md:col-span-2 px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 text-sm" />
         <select id="f-ciudad" onchange="renderizarMesas()"
-          class="px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 font-semibold">
+          class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
           <option value="">Todas las ciudades</option>
         </select>
         <select id="f-estado" onchange="renderizarMesas()"
-          class="px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 font-semibold">
+          class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
           <option value="todas">Todas las mesas</option>
-          <option value="mas_jugadas">🔥 Más jugadas (ranking)</option>
-          <option value="lista_renovacion">🛠️ En seguimiento renovación</option>
+          <option value="mas_jugadas">Mayor movimiento</option>
+          <option value="lista_renovacion">En seguimiento renovación</option>
           <option value="visitada_mes">Visitadas este mes</option>
           <option value="sin_visita_mes">Sin visitar este mes</option>
           <option value="con_saldo">Con saldo pendiente</option>
@@ -149,27 +149,27 @@
           <option value="sin_tel">Sin teléfono / contacto</option>
         </select>
         <select id="f-orden" onchange="renderizarMesas()"
-          class="px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 font-semibold">
+          class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
           <option value="mesa_asc">Orden: N° Mesa</option>
           <option value="jug_mes_desc">Orden: Más juegos / mes</option>
           <option value="prom_jug_desc">Orden: Mayor prom. / visita</option>
         </select>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-slate-900 text-white uppercase text-[11px]">
+            <thead class="bg-slate-900 text-slate-100 uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="py-3 px-3">Mesa</th>
                 <th class="py-3 px-3">Responsable / Contacto</th>
                 <th class="py-3 px-3">Ciudad / Local</th>
-                <th class="py-3 px-3">Rendimiento (Mes / Prom.)</th>
+                <th class="py-3 px-3">Rendimiento</th>
                 <th class="py-3 px-3">Tarifa</th>
                 <th class="py-3 px-3">Reloj</th>
                 <th class="py-3 px-3">Saldo</th>
                 <th class="py-3 px-3">GPS</th>
-                <th class="py-3 px-3 text-right">Gestión Dueña</th>
+                <th class="py-3 px-3 text-right">Gestión</th>
               </tr>
             </thead>
             <tbody id="d-tabla-mesas" class="divide-y divide-slate-100"></tbody>
@@ -180,22 +180,22 @@
 
     <!-- TAB 2: MAPA GPS Y RECORRIDO POR CIUDAD -->
     <section id="sec-mapa" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-black text-slate-900">🗺️ Mapa de Mesas y Planificador de Viaje</h3>
-            <p class="text-xs text-slate-500">Filtra por ciudad, ordena las paradas y abre el recorrido en Google Maps.</p>
+            <h3 class="text-sm font-bold text-slate-900">Mapa de Mesas y Planificador de Ruta</h3>
+            <p class="text-xs text-slate-500">Filtra por ciudad, ordena paradas por cercanía y abre el recorrido en Google Maps.</p>
           </div>
-          <div class="flex flex-wrap gap-2 text-xs font-bold">
-            <button type="button" onclick="usarUbicacionActual()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-xl">
-              📍 Mi Ubicación
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <button type="button" onclick="usarUbicacionActual()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg">
+              Mi Ubicación
             </button>
-            <button type="button" onclick="ordenarPorCercania()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl">
-              🧭 Ordenar por Cercanía
+            <button type="button" onclick="ordenarPorCercania()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-2 rounded-lg">
+              Ordenar por Cercanía
             </button>
             <a id="btn-abrir-ruta-gmaps" href="#" target="_blank"
-              class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-xl font-black">
-              🚗 Abrir Recorrido en Google Maps
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-lg font-bold">
+              Abrir en Google Maps
             </a>
           </div>
         </div>
@@ -204,32 +204,32 @@
           <div>
             <label class="block font-bold text-slate-600 mb-1">Ciudad del Viaje</label>
             <select id="ruta-ciudad" onchange="construirRecorrido()"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="">Todas las ciudades con GPS</option>
             </select>
           </div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">Filtro de Mesas</label>
             <select id="ruta-filtro" onchange="construirRecorrido()"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="todas">Todas con GPS</option>
               <option value="con_saldo">Solo con saldo pendiente</option>
             </select>
           </div>
-          <div class="bg-slate-50 border rounded-xl p-2.5 flex flex-col justify-center">
-            <span class="text-[10px] font-bold text-slate-500 uppercase">Resumen del Recorrido</span>
-            <strong id="ruta-resumen" class="text-xs font-black text-slate-900">0 paradas con GPS</strong>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col justify-center">
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Resumen del Recorrido</span>
+            <strong id="ruta-resumen" class="text-xs font-bold text-slate-900 mt-0.5">0 paradas con GPS</strong>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div id="mapa-recorrido" class="w-full h-[430px] z-10"></div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5 max-h-[430px] overflow-y-auto">
-          <h4 class="text-xs font-black text-slate-700 uppercase">Orden de Paradas del Viaje</h4>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 max-h-[430px] overflow-y-auto">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Orden de Paradas</h4>
           <div id="ruta-lista-paradas" class="space-y-2 text-xs"></div>
         </div>
       </div>
@@ -238,31 +238,31 @@
     <!-- TAB 3: RENDICIÓN, GASTOS Y PROYECCIÓN MENSUAL -->
     <section id="sec-finanzas" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
-          <h3 class="text-sm font-black text-slate-900">📈 Estimación Mensual de Alquileres</h3>
-          <p class="text-xs text-slate-500">Basada en mesas activas/alquiladas y tarifa configurada.</p>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Estimación Mensual de Alquileres</h3>
+          <p class="text-xs text-slate-500">Proyección referencial según mesas activas, tarifa y ritmo de juego.</p>
           <div class="grid grid-cols-2 gap-2 text-xs pt-1">
             <div>
               <label class="block font-bold text-slate-600 mb-1">Juegos prom. / día</label>
               <input id="sim-juegos-dia" type="number" value="25" min="0" oninput="calcularProyeccion()"
-                class="w-full px-3 py-2 border rounded-xl font-bold bg-slate-50" />
+                class="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold bg-slate-50" />
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">Días cobrables / mes</label>
               <input id="sim-dias-mes" type="number" value="26" min="1" max="31" oninput="calcularProyeccion()"
-                class="w-full px-3 py-2 border rounded-xl font-bold bg-slate-50" />
+                class="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold bg-slate-50" />
             </div>
           </div>
-          <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
-            <span class="block text-[11px] font-bold text-emerald-900">Proyección Bruta Mensual:</span>
+          <div class="bg-slate-50 border border-slate-200 p-3 rounded-lg">
+            <span class="block text-[11px] font-semibold text-slate-600">Proyección Bruta Mensual</span>
             <strong id="sim-resultado" class="text-lg font-black text-emerald-700">0 Gs.</strong>
           </div>
         </div>
 
-        <div class="lg:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-sm font-black text-slate-900">⛽ Cargar Gasto / Mantenimiento / Venta</h3>
+        <div class="lg:col-span-2 bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Registrar Gasto / Mantenimiento / Venta</h3>
           <form onsubmit="guardarGastoDuena(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
-            <select id="dg-cat" class="px-3 py-2.5 border rounded-xl bg-slate-50 font-bold">
+            <select id="dg-cat" class="px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="Combustible">Combustible</option>
               <option value="Peaje">Peaje</option>
               <option value="Mantenimiento Mesa">Mantenimiento Mesa</option>
@@ -270,61 +270,61 @@
               <option value="Venta Equipamiento">Venta Equipamiento</option>
               <option value="Viático / Comida">Viático / Comida</option>
             </select>
-            <input id="dg-ciudad" placeholder="Ciudad / Ruta" class="px-3 py-2.5 border rounded-xl bg-slate-50" />
-            <input id="dg-monto" type="number" required min="1" placeholder="Monto Gs." class="px-3 py-2.5 border rounded-xl bg-slate-50 font-bold" />
-            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-black py-2.5 rounded-xl">
-              + Registrar
+            <input id="dg-ciudad" placeholder="Ciudad / Ruta" class="px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50" />
+            <input id="dg-monto" type="number" required min="1" placeholder="Monto Gs." class="px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-bold" />
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-lg">
+              Registrar
             </button>
-            <input id="dg-desc" placeholder="Detalle (ej: Cambio de paño Mesa 14 / Venta kit)" class="sm:col-span-4 px-3 py-2.5 border rounded-xl bg-slate-50" />
+            <input id="dg-desc" placeholder="Detalle (ej: Cambio de paño Mesa 14 / Venta kit)" class="sm:col-span-4 px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50" />
           </form>
 
-          <div class="pt-2 border-t">
-            <h4 class="text-xs font-black text-slate-700 mb-1.5">MOVIMIENTOS / GASTOS DE HOY</h4>
+          <div class="pt-2 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Movimientos y Gastos de Hoy</h4>
             <div id="dg-lista" class="divide-y divide-slate-100 text-xs"></div>
           </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 bg-slate-50 border-b font-black text-xs text-slate-700">COBROS CARGADOS HOY</div>
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 font-bold text-xs text-slate-700 uppercase tracking-wider">Cobros Cargados Hoy</div>
         <div id="dg-cobros" class="divide-y divide-slate-100 text-xs"></div>
       </div>
 
       <!-- HISTORIAL MENSUAL Y POR CIUDAD -->
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h3 class="text-sm font-black text-slate-900">📅 Historial Mensual de Cobros y Gastos por Ciudad</h3>
-            <p class="text-xs text-slate-500">Consulta todo lo cobrado y gastado en el mes seleccionado, sin perderse al cambiar de día.</p>
+            <h3 class="text-sm font-bold text-slate-900">Historial Mensual de Cobros y Gastos por Ciudad</h3>
+            <p class="text-xs text-slate-500">Consulta el acumulado mensual y desglose por ciudad en cualquier momento.</p>
           </div>
-          <div class="flex flex-wrap gap-2 text-xs font-bold">
-            <select id="fin-mes" onchange="cargarFinanzas()" class="px-3 py-2 border border-slate-300 rounded-xl bg-slate-50 font-black">
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <select id="fin-mes" onchange="cargarFinanzas()" class="px-3 py-2 border border-slate-300 rounded-lg bg-slate-50 font-bold">
               <option value="">Mes actual</option>
             </select>
-            <select id="fin-ciudad" onchange="cargarFinanzas()" class="px-3 py-2 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+            <select id="fin-ciudad" onchange="cargarFinanzas()" class="px-3 py-2 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="">Todas las ciudades</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
-            <span class="block text-[10px] font-black text-emerald-900 uppercase">Cobrado en el Mes</span>
+          <div class="bg-slate-50 border border-slate-200 p-3 rounded-lg">
+            <span class="block text-[10px] font-bold text-slate-500 uppercase">Cobrado en el Mes</span>
             <strong id="fin-mes-cobrado" class="text-base font-black text-emerald-700">0 Gs.</strong>
           </div>
-          <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl">
-            <span class="block text-[10px] font-black text-rose-900 uppercase">Gastos en el Mes</span>
+          <div class="bg-slate-50 border border-slate-200 p-3 rounded-lg">
+            <span class="block text-[10px] font-bold text-slate-500 uppercase">Gastos en el Mes</span>
             <strong id="fin-mes-gastos" class="text-base font-black text-rose-700">0 Gs.</strong>
           </div>
-          <div class="bg-slate-900 text-white p-3 rounded-xl">
-            <span class="block text-[10px] font-black text-amber-400 uppercase">Neto del Mes</span>
+          <div class="bg-slate-900 text-white p-3 rounded-lg">
+            <span class="block text-[10px] font-bold text-amber-400 uppercase">Neto del Mes</span>
             <strong id="fin-mes-neto" class="text-base font-black text-emerald-400">0 Gs.</strong>
           </div>
         </div>
 
         <div>
-          <h4 class="text-xs font-black text-slate-700 uppercase mb-2">Resumen por Ciudad (Mes Seleccionado)</h4>
-          <div class="overflow-x-auto border rounded-xl">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Resumen por Ciudad</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
                 <tr>
@@ -341,8 +341,8 @@
         </div>
 
         <div>
-          <h4 class="text-xs font-black text-slate-700 uppercase mb-2">Detalle de Cobros del Mes</h4>
-          <div class="overflow-x-auto border rounded-xl">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Detalle de Cobros del Mes</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
                 <tr>
@@ -360,62 +360,62 @@
         </div>
 
         <div>
-          <h4 class="text-xs font-black text-slate-700 uppercase mb-2">Detalle de Gastos / Movimientos del Mes</h4>
-          <div id="fin-lista-gastos-mes" class="divide-y divide-slate-100 border rounded-xl px-3 text-xs"></div>
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Detalle de Gastos y Movimientos del Mes</h4>
+          <div id="fin-lista-gastos-mes" class="divide-y divide-slate-100 border border-slate-200 rounded-lg px-3 text-xs"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: RENOVACIÓN DE BILLARES Y PDF PARA FUNCIONARIOS -->
+    <!-- TAB 4: RENOVACIÓN EN TANDAS DE 4 Y PDF PARA FUNCIONARIOS -->
     <section id="sec-renovacion" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-black text-slate-900">🛠️ Plan de Renovación por Ciudad y Hoja PDF para Funcionarios</h3>
-            <p class="text-xs text-slate-500">Identifica los billares con mayor movimiento por ciudad, arma tu lista de seguimiento y genera el PDF de campo.</p>
+            <h3 class="text-sm font-bold text-slate-900">Plan de Renovación por Tandas de 4 Mesas</h3>
+            <p class="text-xs text-slate-500">Selecciona las 4 mesas con mayor movimiento para cada salida y emite la planilla PDF para el equipo.</p>
           </div>
           <div class="flex flex-wrap gap-2 text-xs font-bold">
-            <button type="button" onclick="autoSeleccionarTopPorCiudad()"
-              class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-xl font-black">
-              ⭐ Auto-marcar Top por Ciudad
+            <button type="button" onclick="prepararTandaTop4()"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-lg transition">
+              Seleccionar Top 4 y Abrir PDF
             </button>
             <button type="button" onclick="abrirPdfRenovacion()"
-              class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-black shadow">
-              📄 Generar PDF / Imprimir Lista
+              class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg transition">
+              Generar PDF / Imprimir
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Ciudad a Planificar</label>
+            <label class="block font-bold text-slate-600 mb-1">Ciudad</label>
             <select id="ren-ciudad" onchange="renderizarRenovacion()"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="">Todas las ciudades</option>
             </select>
           </div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">Criterio de Ranking</label>
             <select id="ren-criterio" onchange="renderizarRenovacion()"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="jug_mes">Más juegos en el mes</option>
               <option value="prom_jug">Mayor promedio por visita</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Top por Ciudad</label>
+            <label class="block font-bold text-slate-600 mb-1">Tamaño de Tanda</label>
             <select id="ren-top-n" onchange="renderizarRenovacion()"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
+              <option value="4" selected>Top 4 (1 viaje)</option>
+              <option value="8">Top 8 (2 viajes)</option>
+              <option value="12">Top 12 (3 viajes)</option>
               <option value="0">Todas las mesas</option>
-              <option value="5" selected>Top 5 por ciudad</option>
-              <option value="10">Top 10 por ciudad</option>
-              <option value="15">Top 15 por ciudad</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Mostrar</label>
+            <label class="block font-bold text-slate-600 mb-1">Vista de Lista</label>
             <select id="ren-solo-seguimiento" onchange="renderizarRenovacion()"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50 font-bold">
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="ranking">Ranking de rendimiento</option>
               <option value="seguimiento">Solo en lista de renovación</option>
             </select>
@@ -423,20 +423,20 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-slate-900 text-white uppercase text-[11px]">
+            <thead class="bg-slate-900 text-slate-100 uppercase text-[10px] tracking-wider">
               <tr>
-                <th class="py-3 px-3">Rank</th>
+                <th class="py-3 px-3">Orden</th>
                 <th class="py-3 px-3">Mesa / Responsable</th>
                 <th class="py-3 px-3">Ciudad / Local / Tel.</th>
                 <th class="py-3 px-3">Juegos Mes</th>
                 <th class="py-3 px-3">Prom. / Visita</th>
                 <th class="py-3 px-3">Saldo</th>
-                <th class="py-3 px-3">Estado Renovación</th>
-                <th class="py-3 px-3">Nota / Seguimiento</th>
-                <th class="py-3 px-3 text-right">Lista</th>
+                <th class="py-3 px-3">Estado</th>
+                <th class="py-3 px-3">Nota de Cambio</th>
+                <th class="py-3 px-3 text-right">Tanda</th>
               </tr>
             </thead>
             <tbody id="ren-tabla" class="divide-y divide-slate-100"></tbody>
@@ -449,30 +449,30 @@
 
   <!-- MODAL / VISTA DE IMPRESIÓN PDF PARA FUNCIONARIOS -->
   <div id="modal-pdf-renovacion" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-3 overflow-y-auto">
-    <div class="pdf-sheet bg-white rounded-2xl max-w-5xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="no-print flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+    <div class="pdf-sheet bg-white rounded-xl max-w-5xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
         <div>
-          <h3 class="text-base font-black text-slate-900">📄 Vista Previa PDF — Hoja de Renovación para Funcionarios</h3>
-          <p class="text-xs text-slate-500">Usa "Imprimir / Guardar PDF" y elige "Guardar como PDF" en el destino de impresión.</p>
+          <h3 class="text-base font-bold text-slate-900">Planilla de Renovación para Funcionarios</h3>
+          <p class="text-xs text-slate-500">Utiliza "Imprimir / Guardar PDF" y selecciona "Guardar como PDF" en el destino.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-4 py-2 rounded-xl">
-            🖨️ Imprimir / Guardar PDF
+          <button type="button" onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg">
+            Imprimir / Guardar PDF
           </button>
-          <button type="button" onclick="cerrarPdfRenovacion()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-black px-3 py-2 rounded-xl">
-            ✕ Cerrar
+          <button type="button" onclick="cerrarPdfRenovacion()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-2 rounded-lg">
+            Cerrar
           </button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 text-xs">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-3 text-xs">
         <div>
-          <strong class="text-sm font-black text-slate-900">JUEGOS PATRI — PLANILLA DE RENOVACIÓN DE BILLARES</strong>
-          <div id="pdf-subtitulo" class="text-slate-600 mt-0.5"></div>
+          <strong class="text-sm font-black text-slate-900 uppercase tracking-wide">Juegos Patri — Orden de Trabajo de Renovación</strong>
+          <div id="pdf-subtitulo" class="text-slate-600 mt-1"></div>
         </div>
-        <div class="text-right text-slate-600">
-          <div>Funcionario / Equipo: _______________________</div>
-          <div class="mt-1">Fecha entrega: <span id="pdf-fecha"></span></div>
+        <div class="text-right text-slate-600 space-y-1">
+          <div>Funcionario / Equipo: ___________________________</div>
+          <div>Fecha de emisión: <span id="pdf-fecha" class="font-semibold text-slate-800"></span></div>
         </div>
       </div>
 
@@ -482,17 +482,17 @@
 
   <!-- MODAL FICHA DE COBRO, LECTURAS Y FOTOS DE LA MESA -->
   <div id="modal-ficha" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-start border-b pb-3 gap-2">
+    <div class="bg-white rounded-xl max-w-3xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3 gap-2">
         <div>
-          <span id="fc-badge" class="bg-slate-900 text-white text-xs font-black px-2.5 py-0.5 rounded">Mesa</span>
+          <span id="fc-badge" class="bg-slate-900 text-white text-xs font-bold px-2.5 py-0.5 rounded">Mesa</span>
           <h3 id="fc-titulo" class="text-lg font-black text-slate-900 mt-1">Ficha de Cobro</h3>
           <p id="fc-sub" class="text-xs text-slate-500"></p>
         </div>
         <button type="button" onclick="cerrarFicha()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border text-center text-xs">
+      <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200 text-center text-xs">
         <div>
           <span class="block text-[10px] font-bold text-slate-500 uppercase">Último Reloj</span>
           <strong id="fc-reloj" class="text-base font-black text-slate-900">0</strong>
@@ -507,24 +507,24 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2 text-xs font-bold">
-        <a id="fc-link-cobrador" href="#" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl">
-          ⚡ Cargar Lectura / Cobro
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        <a id="fc-link-cobrador" href="#" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-2 rounded-lg">
+          Cargar Lectura / Cobro
         </a>
-        <button id="fc-btn-wa" type="button" onclick="pedirUbicacionWa()" class="bg-green-600 hover:bg-green-500 text-white px-3 py-2 rounded-xl">
-          💬 Solicitar Ubicación por WhatsApp
+        <button id="fc-btn-wa" type="button" onclick="pedirUbicacionWa()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg">
+          Solicitar Ubicación por WhatsApp
         </button>
-        <a id="fc-link-gps" href="#" target="_blank" class="hidden bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-xl">
-          📍 Ver en Google Maps
+        <a id="fc-link-gps" href="#" target="_blank" class="hidden bg-sky-700 hover:bg-sky-600 text-white px-3 py-2 rounded-lg">
+          Ver en Google Maps
         </a>
-        <button type="button" onclick="borrarMesaDesdeFicha()" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-2 rounded-xl">
-          🗑️ Dar de baja
+        <button type="button" onclick="borrarMesaDesdeFicha()" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-2 rounded-lg font-bold">
+          Dar de baja
         </button>
       </div>
 
       <div>
-        <h4 class="text-xs font-black text-slate-700 uppercase mb-2">Historial de Fichas / Lecturas</h4>
-        <div class="overflow-x-auto border rounded-xl">
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Historial de Fichas / Lecturas</h4>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
               <tr>
@@ -543,7 +543,7 @@
       </div>
 
       <div>
-        <h4 class="text-xs font-black text-slate-700 uppercase mb-2">📷 Fotos Subidas por el Cobrador</h4>
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Fotos Subidas por el Cobrador</h4>
         <div id="fc-galeria-fotos" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </div>
     </div>
@@ -551,9 +551,9 @@
 
   <!-- MODAL CREAR / EDITAR MESA -->
   <div id="modal-mesa" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 id="mm-titulo" class="font-black text-base text-slate-900">+ Nueva Mesa / Cliente</h3>
+    <div class="bg-white rounded-xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+        <h3 id="mm-titulo" class="font-bold text-base text-slate-900">Nueva Mesa / Cliente</h3>
         <button type="button" onclick="cerrarModalMesa()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
@@ -561,11 +561,11 @@
         <input id="mm-id" type="hidden" />
         <div>
           <label class="block font-bold mb-1">Mesa N° *</label>
-          <input id="mm-mesa" required class="w-full px-3 py-2 border rounded-xl font-bold" />
+          <input id="mm-mesa" required class="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold" />
         </div>
         <div>
           <label class="block font-bold mb-1">Tarifa (Gs.) *</label>
-          <select id="mm-tarifa" class="w-full px-3 py-2 border rounded-xl font-bold bg-slate-50">
+          <select id="mm-tarifa" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold bg-slate-50">
             <option value="1000">1.000 Gs.</option>
             <option value="750">750 Gs.</option>
             <option value="500">500 Gs.</option>
@@ -575,39 +575,39 @@
         </div>
         <div class="sm:col-span-2">
           <label class="block font-bold mb-1">Responsable / Señor *</label>
-          <input id="mm-senor" required class="w-full px-3 py-2 border rounded-xl" />
+          <input id="mm-senor" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div>
           <label class="block font-bold mb-1">Ciudad</label>
-          <input id="mm-ciudad" class="w-full px-3 py-2 border rounded-xl" />
+          <input id="mm-ciudad" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div>
           <label class="block font-bold mb-1">Lugar / Local</label>
-          <input id="mm-lugar" class="w-full px-3 py-2 border rounded-xl" />
+          <input id="mm-lugar" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div>
           <label class="block font-bold mb-1">Teléfono / Calle</label>
-          <input id="mm-calle" class="w-full px-3 py-2 border rounded-xl" />
+          <input id="mm-calle" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div>
           <label class="block font-bold mb-1">C.I.</label>
-          <input id="mm-ci" class="w-full px-3 py-2 border rounded-xl" />
+          <input id="mm-ci" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div id="mm-bloque-reloj">
           <label class="block font-bold mb-1">Reloj Inicial</label>
-          <input id="mm-reloj" type="number" class="w-full px-3 py-2 border rounded-xl font-bold" />
+          <input id="mm-reloj" type="number" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold" />
         </div>
         <div>
           <label class="block font-bold mb-1">Link Google Maps</label>
-          <input id="mm-maps" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 border rounded-xl" />
+          <input id="mm-maps" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div class="sm:col-span-2">
           <label class="block font-bold mb-1">Notas de Dueña</label>
-          <input id="mm-notas" class="w-full px-3 py-2 border rounded-xl" />
+          <input id="mm-notas" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div class="sm:col-span-2 flex gap-2 pt-2">
-          <button type="button" onclick="cerrarModalMesa()" class="flex-1 py-2.5 bg-slate-100 font-bold rounded-xl">Cancelar</button>
-          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl">Guardar</button>
+          <button type="button" onclick="cerrarModalMesa()" class="flex-1 py-2.5 bg-slate-100 font-bold rounded-lg">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg">Guardar</button>
         </div>
       </form>
     </div>
@@ -683,27 +683,35 @@
       guardarSeguimientoLocal();
     }
 
-    function autoSeleccionarTopPorCiudad() {
-      const porCiudad = {};
-      [...mesas]
-        .sort((a, b) => Number(b.jug_mes || 0) - Number(a.jug_mes || 0) || Number(b.prom_jug_visita || 0) - Number(a.prom_jug_visita || 0))
-        .forEach(m => {
-          const ciu = (m.ciudad || 'Sin ciudad').trim();
-          porCiudad[ciu] = porCiudad[ciu] || [];
-          if (porCiudad[ciu].length < 5 && (Number(m.jug_mes || 0) > 0 || Number(m.prom_jug_visita || 0) > 0)) {
-            porCiudad[ciu].push(m);
-            const actual = getRenInfo(m.id);
-            seguimientoRen[String(m.id)] = {
-              ...actual,
-              incluida: true,
-              estado: actual.incluida ? actual.estado : 'Prioridad renovación'
-            };
-          }
-        });
+    function prepararTandaTop4() {
+      const criterio = document.getElementById('ren-criterio') ? document.getElementById('ren-criterio').value : 'jug_mes';
+      const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
+      const scoreFn = (m) => criterio === 'prom_jug'
+        ? Number(m.prom_jug_visita || 0)
+        : Number(m.jug_mes || 0);
+
+      const candidatas = mesas
+        .filter(m => !ciudadSel || (m.ciudad || '').trim() === ciudadSel)
+        .filter(m => getRenInfo(m.id).estado !== 'Renovada')
+        .sort((a, b) => scoreFn(b) - scoreFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0))
+        .slice(0, 4);
+
+      candidatas.forEach(m => {
+        const actual = getRenInfo(m.id);
+        seguimientoRen[String(m.id)] = {
+          ...actual,
+          incluida: true,
+          estado: actual.estado === 'Renovada' ? 'Prioridad renovación' : (actual.estado || 'Prioridad renovación')
+        };
+      });
+
       guardarSeguimientoLocal();
+      if (document.getElementById('ren-top-n')) {
+        document.getElementById('ren-top-n').value = '4';
+      }
       renderizarMesas();
       renderizarRenovacion();
-      alert('Se marcaron las mesas con mayor movimiento en cada ciudad para seguimiento de renovación.');
+      abrirPdfRenovacion(candidatas);
     }
 
     function cambiarTab(tab) {
@@ -717,8 +725,8 @@
         const btn = document.getElementById(`btn-tab-${t}`);
         if (!btn) return;
         btn.className = t === tab
-          ? 'px-4 py-2.5 rounded-xl bg-slate-900 text-white'
-          : 'px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200';
+          ? 'px-4 py-2.5 rounded-lg bg-slate-900 text-white transition'
+          : 'px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
       });
 
       if (tab === 'mapa') construirRecorrido();
@@ -771,19 +779,19 @@
       const conSaldo = mesas.filter(m => Number(m.saldo_actual || 0) > 0).length;
 
       document.getElementById('d-alertas').innerHTML = `
-        <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl flex items-center justify-between">
+        <div class="bg-white border border-slate-200 p-3.5 rounded-xl flex items-center justify-between gap-3">
           <div>
-            <strong class="text-amber-950">📍 Ubicación y Contacto Pendiente</strong>
-            <p class="text-amber-800 mt-0.5">${fmt(sinGps)} mesa(s) sin GPS • ${fmt(sinTel)} sin teléfono registrado</p>
+            <strong class="text-slate-900 font-bold">Ubicación y Contacto Pendiente</strong>
+            <p class="text-slate-500 mt-0.5">${fmt(sinGps)} mesa(s) sin GPS • ${fmt(sinTel)} sin teléfono registrado</p>
           </div>
-          <button type="button" onclick="filtrarRapido('sin_gps')" class="bg-amber-600 text-white px-3 py-1.5 rounded-xl font-black shrink-0">Ver sin GPS</button>
+          <button type="button" onclick="filtrarRapido('sin_gps')" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg font-semibold shrink-0">Ver sin GPS</button>
         </div>
-        <div class="bg-sky-50 border border-sky-200 p-3 rounded-2xl flex items-center justify-between">
+        <div class="bg-white border border-slate-200 p-3.5 rounded-xl flex items-center justify-between gap-3">
           <div>
-            <strong class="text-sky-950">💼 Seguimiento de Cartera</strong>
-            <p class="text-sky-800 mt-0.5">${fmt(conSaldo)} mesa(s) con saldo pendiente de cobro</p>
+            <strong class="text-slate-900 font-bold">Seguimiento de Cartera</strong>
+            <p class="text-slate-500 mt-0.5">${fmt(conSaldo)} mesa(s) con saldo pendiente de cobro</p>
           </div>
-          <button type="button" onclick="filtrarRapido('con_saldo')" class="bg-sky-700 text-white px-3 py-1.5 rounded-xl font-black shrink-0">Ver con saldo</button>
+          <button type="button" onclick="filtrarRapido('con_saldo')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg font-bold shrink-0">Ver con saldo</button>
         </div>
       `;
     }
@@ -842,31 +850,31 @@
                 <div>${c.ciudad || ''} ${c.lugar ? '• ' + c.lugar : ''}</div>
                 <div class="mt-1">
                   ${Number(c.visitada_mes || 0) === 1
-                    ? `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">✔ Visitada ${c.fecha_visita_mes ? '(' + c.fecha_visita_mes + ')' : 'este mes'}</span>`
-                    : `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Sin visita este mes</span>`}
+                    ? `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Visitada ${c.fecha_visita_mes ? '(' + c.fecha_visita_mes + ')' : 'este mes'}</span>`
+                    : `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">Sin visita este mes</span>`}
                 </div>
               </td>
               <td class="py-2.5 px-3 whitespace-nowrap">
-                <div class="font-black text-slate-900">${fmt(c.jug_mes || 0)} jug./mes</div>
+                <div class="font-bold text-slate-900">${fmt(c.jug_mes || 0)} jug./mes</div>
                 <div class="text-[11px] text-slate-500">Prom: ${fmt(c.prom_jug_visita || 0)} / visita</div>
               </td>
               <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${fmt(c.tarifa)} Gs.</td>
               <td class="py-2.5 px-3 font-bold whitespace-nowrap">${fmt(c.ultimo_reloj)}</td>
               <td class="py-2.5 px-3 whitespace-nowrap">
-                <span class="px-2 py-0.5 rounded font-black ${Number(c.saldo_actual || 0) > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                <span class="px-2 py-0.5 rounded font-bold ${Number(c.saldo_actual || 0) > 0 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-50 text-emerald-800'}">
                   ${fmt(c.saldo_actual)} Gs.
                 </span>
               </td>
               <td class="py-2.5 px-3 whitespace-nowrap">
                 ${(c.maps_url || '').trim()
-                  ? `<a href="${c.maps_url}" target="_blank" class="text-sky-700 font-bold underline">📍 Mapa</a>`
+                  ? `<a href="${c.maps_url}" target="_blank" class="text-sky-700 font-semibold underline">Mapa</a>`
                   : `<span class="text-slate-400">Sin GPS</span>`}
               </td>
               <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                <button type="button" onclick="toggleRenovacion(${c.id})" class="${ren.incluida ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-bold">${ren.incluida ? '★ Renovar' : '+ Renovar'}</button>
-                <button type="button" onclick="abrirFicha(${c.id})" class="bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1 rounded font-bold">Ficha / Fotos</button>
-                <button type="button" onclick="abrirModalMesa(${c.id})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded font-bold">Editar</button>
-                <button type="button" onclick="borrarMesaDuena(${c.id}, '${c.mesa_num}', '${String(c.senor || '').replace(/'/g, '')}')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded font-bold">Dar de baja</button>
+                <button type="button" onclick="toggleRenovacion(${c.id})" class="${ren.incluida ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-semibold">${ren.incluida ? 'En tanda' : 'Renovar'}</button>
+                <button type="button" onclick="abrirFicha(${c.id})" class="bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1 rounded font-semibold">Ficha</button>
+                <button type="button" onclick="abrirModalMesa(${c.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded font-semibold">Editar</button>
+                <button type="button" onclick="borrarMesaDuena(${c.id}, '${c.mesa_num}', '${String(c.senor || '').replace(/'/g, '')}')" class="bg-rose-50 hover:bg-rose-100 text-rose-800 px-2.5 py-1 rounded font-semibold">Baja</button>
               </td>
             </tr>
           `;
@@ -877,7 +885,7 @@
     function obtenerListaRenovacionFiltrada() {
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
       const criterio = document.getElementById('ren-criterio') ? document.getElementById('ren-criterio').value : 'jug_mes';
-      const topN = Number(document.getElementById('ren-top-n') ? document.getElementById('ren-top-n').value : 5);
+      const topN = Number(document.getElementById('ren-top-n') ? document.getElementById('ren-top-n').value : 4);
       const modo = document.getElementById('ren-solo-seguimiento') ? document.getElementById('ren-solo-seguimiento').value : 'ranking';
 
       const scoreFn = (m) => criterio === 'prom_jug'
@@ -887,6 +895,16 @@
       let base = mesas.filter(m => !ciudadSel || (m.ciudad || '').trim() === ciudadSel);
       if (modo === 'seguimiento') {
         base = base.filter(m => getRenInfo(m.id).incluida);
+      }
+
+      if (ciudadSel) {
+        const ordenadas = [...base].sort((a, b) => scoreFn(b) - scoreFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
+        const cortadas = (modo === 'ranking' && topN > 0) ? ordenadas.slice(0, topN) : ordenadas;
+        return cortadas.map((m, idx) => ({
+          ...m,
+          rankCiudad: idx + 1,
+          ciudadGrupo: ciudadSel
+        }));
       }
 
       const agrupado = {};
@@ -920,18 +938,18 @@
               <tr class="hover:bg-slate-50">
                 <td class="py-2.5 px-3 font-black whitespace-nowrap">#${m.rankCiudad}</td>
                 <td class="py-2.5 px-3">
-                  <div class="font-black text-slate-900">Mesa ${m.mesa_num}</div>
-                  <div class="font-semibold text-slate-700">${m.senor}</div>
+                  <div class="font-bold text-slate-900">Mesa ${m.mesa_num}</div>
+                  <div class="text-slate-600">${m.senor}</div>
                 </td>
                 <td class="py-2.5 px-3 text-slate-600">
-                  <div class="font-bold text-slate-800">${m.ciudad || 'Sin ciudad'} ${m.lugar ? '• ' + m.lugar : ''}</div>
+                  <div class="font-semibold text-slate-800">${m.ciudad || 'Sin ciudad'} ${m.lugar ? '• ' + m.lugar : ''}</div>
                   <div class="text-[11px] text-slate-500">${m.calle || 'Sin teléfono'}</div>
                 </td>
-                <td class="py-2.5 px-3 font-black text-emerald-700 whitespace-nowrap">${fmt(m.jug_mes || 0)}</td>
-                <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${fmt(m.prom_jug_visita || 0)}</td>
-                <td class="py-2.5 px-3 font-bold whitespace-nowrap">${fmt(m.saldo_actual || 0)} Gs.</td>
+                <td class="py-2.5 px-3 font-bold text-emerald-700 whitespace-nowrap">${fmt(m.jug_mes || 0)}</td>
+                <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${fmt(m.prom_jug_visita || 0)}</td>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${fmt(m.saldo_actual || 0)} Gs.</td>
                 <td class="py-2.5 px-3">
-                  <select onchange="setEstadoRenovacion(${m.id}, this.value)" class="px-2 py-1 border rounded-lg bg-slate-50 font-bold text-xs">
+                  <select onchange="setEstadoRenovacion(${m.id}, this.value)" class="px-2 py-1 border border-slate-300 rounded-lg bg-slate-50 font-semibold text-xs">
                     <option value="Prioridad renovación" ${ren.estado === 'Prioridad renovación' ? 'selected' : ''}>Prioridad renovación</option>
                     <option value="En seguimiento" ${ren.estado === 'En seguimiento' ? 'selected' : ''}>En seguimiento</option>
                     <option value="Pendiente de evaluar" ${ren.estado === 'Pendiente de evaluar' ? 'selected' : ''}>Pendiente de evaluar</option>
@@ -940,12 +958,12 @@
                 </td>
                 <td class="py-2.5 px-3">
                   <input type="text" value="${(ren.nota || '').replace(/"/g, '&quot;')}" oninput="setNotaRenovacion(${m.id}, this.value)"
-                    placeholder="Ej: Cambiar paño / mesa nueva" class="w-44 px-2 py-1 border rounded-lg text-xs bg-slate-50" />
+                    placeholder="Detalle del cambio" class="w-44 px-2.5 py-1 border border-slate-300 rounded-lg text-xs bg-slate-50" />
                 </td>
                 <td class="py-2.5 px-3 text-right whitespace-nowrap">
                   <button type="button" onclick="toggleRenovacion(${m.id})"
-                    class="${ren.incluida ? 'bg-rose-100 text-rose-800 hover:bg-rose-200' : 'bg-emerald-600 text-white hover:bg-emerald-500'} px-2.5 py-1 rounded font-bold">
-                    ${ren.incluida ? 'Quitar' : 'Agregar'}
+                    class="${ren.incluida ? 'bg-rose-50 text-rose-800 hover:bg-rose-100' : 'bg-slate-900 text-white hover:bg-slate-800'} px-2.5 py-1 rounded font-semibold">
+                    ${ren.incluida ? 'Quitar' : 'Incluir'}
                   </button>
                 </td>
               </tr>
@@ -954,42 +972,42 @@
         : '<tr><td colspan="9" class="py-6 text-center text-slate-400">No hay mesas para mostrar con este filtro.</td></tr>';
     }
 
-    function abrirPdfRenovacion() {
-      const lista = obtenerListaRenovacionFiltrada();
+    function abrirPdfRenovacion(listaDirecta = null) {
+      const lista = Array.isArray(listaDirecta) ? listaDirecta : obtenerListaRenovacionFiltrada();
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
       document.getElementById('pdf-subtitulo').textContent =
-        `Alcance: ${ciudadSel || 'Todas las ciudades'} • Total de mesas en planilla: ${lista.length}`;
+        `Alcance: ${ciudadSel || 'Todas las ciudades'} • Mesas en planilla: ${lista.length}`;
       document.getElementById('pdf-fecha').textContent = new Date().toLocaleDateString('es-PY');
 
       const porCiudad = {};
-      lista.forEach(item => {
+      lista.forEach((item, idx) => {
         const ciu = item.ciudadGrupo || (item.ciudad || 'Sin ciudad').trim();
         porCiudad[ciu] = porCiudad[ciu] || [];
-        porCiudad[ciu].push(item);
+        porCiudad[ciu].push({ ...item, ordenVisual: item.rankCiudad || (idx + 1) });
       });
 
       const cont = document.getElementById('pdf-contenido');
       if (!lista.length) {
-        cont.innerHTML = '<div class="p-6 text-center text-slate-500 border rounded-xl">No hay mesas seleccionadas para generar la hoja PDF.</div>';
+        cont.innerHTML = '<div class="p-6 text-center text-slate-500 border border-slate-200 rounded-lg">No hay mesas seleccionadas para generar la planilla.</div>';
       } else {
         cont.innerHTML = Object.keys(porCiudad).map(ciu => `
           <div class="space-y-1.5">
-            <div class="bg-slate-100 px-3 py-1.5 rounded-lg font-black text-slate-900 flex justify-between">
-              <span>📍 CIUDAD: ${ciu.toUpperCase()}</span>
+            <div class="bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg font-bold text-slate-900 flex justify-between">
+              <span>CIUDAD: ${ciu.toUpperCase()}</span>
               <span>${porCiudad[ciu].length} mesa(s)</span>
             </div>
-            <div class="overflow-x-auto border rounded-xl">
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
               <table class="w-full text-left border-collapse text-[11px]">
                 <thead class="bg-slate-800 text-white uppercase text-[10px]">
                   <tr>
-                    <th class="py-1.5 px-2">Hecho</th>
-                    <th class="py-1.5 px-2">Orden</th>
+                    <th class="py-1.5 px-2">Listo</th>
+                    <th class="py-1.5 px-2">Pos.</th>
                     <th class="py-1.5 px-2">Mesa</th>
                     <th class="py-1.5 px-2">Responsable / Tel.</th>
                     <th class="py-1.5 px-2">Local / GPS</th>
                     <th class="py-1.5 px-2">Juegos Mes / Prom.</th>
                     <th class="py-1.5 px-2">Estado / Nota</th>
-                    <th class="py-1.5 px-2">Reloj Cambio / Obs. Funcionario</th>
+                    <th class="py-1.5 px-2">Reloj Cambio / Observación</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
@@ -997,20 +1015,20 @@
                     const ren = getRenInfo(m.id);
                     return `
                       <tr>
-                        <td class="py-2 px-2 text-center font-black">☐</td>
-                        <td class="py-2 px-2 font-black">#${m.rankCiudad}</td>
-                        <td class="py-2 px-2 font-black">Mesa ${m.mesa_num}</td>
+                        <td class="py-2 px-2 text-center font-bold">☐</td>
+                        <td class="py-2 px-2 font-bold">#${m.ordenVisual}</td>
+                        <td class="py-2 px-2 font-bold">Mesa ${m.mesa_num}</td>
                         <td class="py-2 px-2">
-                          <div class="font-bold">${m.senor}</div>
+                          <div class="font-semibold">${m.senor}</div>
                           <div class="text-[10px] text-slate-600">${m.calle || 'Sin tel.'}</div>
                         </td>
                         <td class="py-2 px-2">
                           <div>${m.lugar || '-'}</div>
                           <div class="text-[10px] text-slate-600">${(m.maps_url || '').trim() ? 'Con GPS' : 'Sin GPS'}</div>
                         </td>
-                        <td class="py-2 px-2 font-bold">${fmt(m.jug_mes || 0)} / prom. ${fmt(m.prom_jug_visita || 0)}</td>
+                        <td class="py-2 px-2 font-semibold">${fmt(m.jug_mes || 0)} / prom. ${fmt(m.prom_jug_visita || 0)}</td>
                         <td class="py-2 px-2">
-                          <div class="font-bold">${ren.estado}</div>
+                          <div class="font-semibold">${ren.estado}</div>
                           <div class="text-[10px] text-slate-600">${ren.nota || ''}</div>
                         </td>
                         <td class="py-2 px-2 text-slate-500">Reloj: ________ | Obs: ______________</td>
@@ -1156,13 +1174,13 @@
       }
 
       listaEl.innerHTML = paradasOrdenadas.map((p, i) => `
-        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2">
+        <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-start justify-between gap-2">
           <div>
-            <span class="bg-slate-900 text-white font-black px-1.5 py-0.5 rounded text-[10px]">#${i + 1}</span>
+            <span class="bg-slate-900 text-white font-bold px-1.5 py-0.5 rounded text-[10px]">#${i + 1}</span>
             <strong class="ml-1 text-slate-900">Mesa ${p.mesa_num} — ${p.senor}</strong>
             <div class="text-[11px] text-slate-500 mt-0.5">${p.ciudad || ''} ${p.lugar ? '• ' + p.lugar : ''}</div>
           </div>
-          <button type="button" onclick="abrirFicha(${p.id})" class="bg-white border px-2 py-1 rounded-lg font-bold text-[11px] shrink-0">Ficha</button>
+          <button type="button" onclick="abrirFicha(${p.id})" class="bg-white border border-slate-300 px-2 py-1 rounded font-semibold text-[11px] shrink-0">Ficha</button>
         </div>
       `).join('');
     }
@@ -1215,7 +1233,7 @@
 
       gal.innerHTML = listaFotos.length
         ? listaFotos.map(f => `
-            <div class="border rounded-xl overflow-hidden bg-slate-50 shadow-sm">
+            <div class="border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
               <a href="${f.url}" target="_blank">
                 <img src="${f.url}" alt="${f.observacion || 'Foto reloj'}" class="w-full h-36 object-cover bg-slate-200" />
               </a>
@@ -1225,7 +1243,7 @@
               </div>
             </div>
           `).join('')
-        : '<div class="col-span-full text-xs text-slate-400 bg-slate-50 border rounded-xl p-3 text-center">No hay fotos subidas para esta mesa todavía.</div>';
+        : '<div class="col-span-full text-xs text-slate-400 bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">No hay fotos subidas para esta mesa todavía.</div>';
     }
 
     function cerrarFicha() {
@@ -1235,7 +1253,7 @@
 
     function pedirUbicacionWa() {
       if (!mesaActiva) return;
-      const msg = `Hola ${mesaActiva.senor}, le escribimos de la nueva administración de *Juegos Patri* por la *Mesa N° ${mesaActiva.mesa_num}*. ¿Nos podría compartir por favor la ubicación actual del local por este medio? ¡Muchas gracias!`;
+      const msg = `Hola ${mesaActiva.senor}, le escribimos de la administración de *Juegos Patri* por la *Mesa N° ${mesaActiva.mesa_num}*. ¿Nos podría compartir por favor la ubicación actual del local por este medio? Muchas gracias.`;
       const nums = (mesaActiva.calle || '').replace(/\D/g, '');
       let tel = '';
       if (nums.startsWith('595')) tel = nums;
@@ -1261,7 +1279,7 @@
         document.getElementById('mm-notas').value = m.notas || '';
         document.getElementById('mm-bloque-reloj').classList.add('hidden');
       } else {
-        document.getElementById('mm-titulo').textContent = '+ Nueva Mesa / Cliente';
+        document.getElementById('mm-titulo').textContent = 'Nueva Mesa / Cliente';
         document.getElementById('mm-id').value = '';
         ['mm-mesa', 'mm-senor', 'mm-ciudad', 'mm-lugar', 'mm-calle', 'mm-ci', 'mm-reloj', 'mm-maps', 'mm-notas'].forEach(k => {
           document.getElementById(k).value = '';
@@ -1367,7 +1385,7 @@
         ? d.cobros.map(c => `
             <div class="p-3 flex justify-between items-center">
               <div>
-                <span class="font-black bg-slate-900 text-white px-1.5 py-0.5 rounded">Mesa ${c.mesa_num}</span>
+                <span class="font-bold bg-slate-900 text-white px-1.5 py-0.5 rounded">Mesa ${c.mesa_num}</span>
                 <strong class="ml-1.5">${c.senor}</strong>
                 <span class="text-slate-500"> • Reloj: ${fmt(c.reloj)} (${fmt(c.cant_jug)} jug.)</span>
               </div>
@@ -1400,11 +1418,11 @@
       document.getElementById('fin-tabla-ciudades').innerHTML = resCiu.length
         ? resCiu.map(r => `
             <tr class="hover:bg-slate-50">
-              <td class="py-2 px-3 font-black text-slate-900">${r.ciudad}</td>
+              <td class="py-2 px-3 font-bold text-slate-900">${r.ciudad}</td>
               <td class="py-2 px-3">${fmt(r.cantidad_cobros)}</td>
               <td class="py-2 px-3 font-bold text-emerald-700">${fmt(r.cobrado)} Gs.</td>
               <td class="py-2 px-3 font-bold text-rose-700">${fmt(r.gastos)} Gs.</td>
-              <td class="py-2 px-3 font-black ${Number(r.neto) >= 0 ? 'text-slate-900' : 'text-rose-700'}">${fmt(r.neto)} Gs.</td>
+              <td class="py-2 px-3 font-bold ${Number(r.neto) >= 0 ? 'text-slate-900' : 'text-rose-700'}">${fmt(r.neto)} Gs.</td>
             </tr>
           `).join('')
         : '<tr><td colspan="5" class="py-4 text-center text-slate-400">Sin movimientos en este mes.</td></tr>';
@@ -1414,11 +1432,11 @@
         ? cobMes.map(c => `
             <tr class="hover:bg-slate-50">
               <td class="py-2 px-3 whitespace-nowrap">${c.fecha}</td>
-              <td class="py-2 px-3 font-black whitespace-nowrap">Mesa ${c.mesa_num}</td>
-              <td class="py-2 px-3 font-bold">${c.senor}</td>
+              <td class="py-2 px-3 font-bold whitespace-nowrap">Mesa ${c.mesa_num}</td>
+              <td class="py-2 px-3 font-semibold">${c.senor}</td>
               <td class="py-2 px-3 text-slate-600">${c.ciudad || '-'}</td>
-              <td class="py-2 px-3 font-bold whitespace-nowrap">${fmt(c.reloj)}</td>
-              <td class="py-2 px-3 font-black text-emerald-700 whitespace-nowrap">${fmt(c.entrega)} Gs.</td>
+              <td class="py-2 px-3 font-semibold whitespace-nowrap">${fmt(c.reloj)}</td>
+              <td class="py-2 px-3 font-bold text-emerald-700 whitespace-nowrap">${fmt(c.entrega)} Gs.</td>
             </tr>
           `).join('')
         : '<tr><td colspan="6" class="py-4 text-center text-slate-400">Sin cobros registrados en este mes.</td></tr>';

@@ -20,7 +20,7 @@
         height: auto !important;
         overflow: visible !important;
       }
-      header, nav, main, #modal-ficha, #modal-mesa, .no-print {
+      header, nav, main, #modal-ficha, #modal-mesa, #modal-tandas-hist, .no-print {
         display: none !important;
       }
       #modal-pdf-renovacion {
@@ -156,33 +156,44 @@
 
     <!-- TAB 1: MESAS Y FICHAS DE COBRO -->
     <section id="sec-mesas" class="space-y-3">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
-        <input id="f-buscar" type="text" oninput="renderizarMesas()"
-          placeholder="Buscar por N° mesa, responsable, ciudad o local..."
-          class="md:col-span-2 px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 text-sm" />
-        <select id="f-ciudad" onchange="renderizarMesas()"
-          class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
-          <option value="">Todas las ciudades</option>
-        </select>
-        <select id="f-estado" onchange="renderizarMesas()"
-          class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
-          <option value="todas">Todas las mesas</option>
-          <option value="mas_jugadas">Mayor movimiento</option>
-          <option value="bajos_juegos">Bajos juegos (candidatas a quitar)</option>
-          <option value="lista_seleccion">Seleccionadas para planilla</option>
-          <option value="visitada_mes">Visitadas este mes</option>
-          <option value="sin_visita_mes">Sin visitar este mes</option>
-          <option value="con_saldo">Con saldo pendiente</option>
-          <option value="sin_gps">Sin ubicación GPS</option>
-          <option value="sin_tel">Sin teléfono / contacto</option>
-        </select>
-        <select id="f-orden" onchange="renderizarMesas()"
-          class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
-          <option value="mesa_asc">Orden: N° Mesa</option>
-          <option value="jug_mes_desc">Orden: Más juegos / mes</option>
-          <option value="jug_mes_asc">Orden: Menos juegos / mes</option>
-          <option value="prom_jug_desc">Orden: Mayor prom. / visita</option>
-        </select>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <input id="f-buscar" type="text" oninput="renderizarMesas()"
+            placeholder="Buscar por N° mesa, responsable, ciudad o local..."
+            class="md:col-span-2 px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 text-sm" />
+          <select id="f-ciudad" onchange="renderizarMesas()"
+            class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
+            <option value="">Todas las ciudades</option>
+          </select>
+          <select id="f-estado" onchange="renderizarMesas()"
+            class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
+            <option value="todas">Todas las mesas</option>
+            <option value="mas_jugadas">Mayor movimiento</option>
+            <option value="bajos_juegos">Bajos juegos (candidatas a quitar)</option>
+            <option value="lista_seleccion">Seleccionadas para planilla</option>
+            <option value="visitada_mes">Visitadas este mes</option>
+            <option value="sin_visita_mes">Sin visitar este mes</option>
+            <option value="con_saldo">Con saldo pendiente</option>
+            <option value="sin_gps">Sin ubicación GPS</option>
+            <option value="sin_tel">Sin teléfono / contacto</option>
+          </select>
+          <select id="f-orden" onchange="renderizarMesas()"
+            class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
+            <option value="mesa_asc">Orden: N° Mesa</option>
+            <option value="jug_mes_desc">Orden: Más juegos / mes</option>
+            <option value="jug_mes_asc">Orden: Menos juegos / mes</option>
+            <option value="prom_jug_desc">Orden: Mayor prom. / visita</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <label for="f-umbral-bajos" class="font-semibold text-slate-600">Umbral bajos juegos (jug./mes hasta):</label>
+            <input id="f-umbral-bajos" type="number" min="0" value="150" oninput="renderizarMesas()"
+              class="w-24 px-2.5 py-1 border border-slate-300 rounded-lg bg-slate-50 font-bold text-slate-900" />
+          </div>
+          <span id="f-contador-mesas" class="text-slate-500 font-semibold">Mostrando 0 mesas</span>
+        </div>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -333,6 +344,9 @@
             <select id="fin-ciudad" onchange="cargarFinanzas()" class="px-3 py-2 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="">Todas las ciudades</option>
             </select>
+            <button type="button" onclick="exportarFinanzasCsv()" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-lg font-bold">
+              Exportar CSV
+            </button>
           </div>
         </div>
 
@@ -395,7 +409,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: RENOVACIÓN Y RETIRO (SELECCIÓN LIBRE + TANDAS + PDF) -->
+    <!-- TAB 4: RENOVACIÓN Y RETIRO (SELECCIÓN LIBRE + TANDAS + PDF + CSV + RESPALDO) -->
     <section id="sec-renovacion" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -412,9 +426,17 @@
               class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg transition">
               Guardar Tanda y Nueva
             </button>
+            <button type="button" onclick="abrirModalTandasHist()"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg transition">
+              Tandas Archivadas
+            </button>
             <button type="button" onclick="limpiarSeleccionPlanilla()"
               class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg transition">
               Limpiar Selección
+            </button>
+            <button type="button" onclick="exportarRenovacionCsv()"
+              class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg transition">
+              Exportar CSV
             </button>
             <button type="button" onclick="abrirPdfRenovacion()"
               class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg transition">
@@ -467,6 +489,19 @@
             </select>
           </div>
         </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span id="ren-resumen-tanda-detalle" class="text-slate-600 font-semibold">Tanda actual: 0 mesas • Con GPS: 0 • Con saldo: 0</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportarPlanificacionJson()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg font-semibold">
+              Respaldar JSON
+            </button>
+            <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
+              Restaurar JSON
+              <input type="file" accept=".json,application/json" onchange="importarPlanificacionJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
       </div>
 
       <!-- TIEMPO ESTIMADO POR CIUDAD (1 VIAJE/MES • 4 MESAS/VIAJE) -->
@@ -499,6 +534,20 @@
     </section>
 
   </main>
+
+  <!-- MODAL TANDAS ARCHIVADAS -->
+  <div id="modal-tandas-hist" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3 overflow-y-auto">
+    <div class="bg-white rounded-xl max-w-3xl w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Tandas Archivadas</h3>
+          <p class="text-xs text-slate-500">Revisa tandas anteriores, actualiza su estado o reimprime su planilla PDF.</p>
+        </div>
+        <button type="button" onclick="cerrarModalTandasHist()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div id="tandas-hist-contenido" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
 
   <!-- MODAL / VISTA DE IMPRESIÓN PDF PARA FUNCIONARIOS -->
   <div id="modal-pdf-renovacion" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-3 overflow-y-auto">
@@ -679,6 +728,7 @@
     let capaMarcadores = null;
     let origenCoords = null;
     let paradasOrdenadas = [];
+    let ultimoReporteFinanzas = null;
     let seguimientoRen = cargarSeguimientoLocal();
 
     function cargarSeguimientoLocal() {
@@ -692,6 +742,20 @@
     function guardarSeguimientoLocal() {
       try {
         localStorage.setItem(STORAGE_REN_KEY, JSON.stringify(seguimientoRen));
+      } catch (_) {}
+    }
+
+    function cargarHistorialTandas() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_TANDAS_HIST) || '[]') || [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function guardarHistorialTandas(arr) {
+      try {
+        localStorage.setItem(STORAGE_TANDAS_HIST, JSON.stringify(arr));
       } catch (_) {}
     }
 
@@ -770,32 +834,104 @@
         return;
       }
 
-      let historial = [];
-      try {
-        historial = JSON.parse(localStorage.getItem(STORAGE_TANDAS_HIST) || '[]') || [];
-      } catch (_) {
-        historial = [];
-      }
-
+      const historial = cargarHistorialTandas();
       const numeroTanda = historial.length + 1;
       historial.push({
+        id: Date.now(),
         nombre: `Tanda ${numeroTanda}`,
         fecha: new Date().toLocaleDateString('es-PY'),
-        mesas: seleccionadas.map(m => ({
-          id: m.id,
-          mesa_num: m.mesa_num,
-          senor: m.senor,
-          ciudad: m.ciudad,
-          ...getRenInfo(m.id)
+        estadoTanda: 'Pendiente',
+        mesas: seleccionadas.map((m, idx) => ({
+          ...m,
+          rankCiudad: idx + 1,
+          ciudadGrupo: (m.ciudad || 'Sin ciudad').trim(),
+          renInfo: { ...getRenInfo(m.id) }
         }))
       });
 
-      try {
-        localStorage.setItem(STORAGE_TANDAS_HIST, JSON.stringify(historial));
-      } catch (_) {}
-
+      guardarHistorialTandas(historial);
       limpiarSeleccionPlanilla();
       alert(`Se guardó la Tanda ${numeroTanda} (${seleccionadas.length} mesa(s)). Ya puedes armar la siguiente tanda.`);
+    }
+
+    function abrirModalTandasHist() {
+      renderizarModalTandasHist();
+      document.getElementById('modal-tandas-hist').classList.remove('hidden');
+    }
+
+    function cerrarModalTandasHist() {
+      document.getElementById('modal-tandas-hist').classList.add('hidden');
+    }
+
+    function cambiarEstadoTandaHist(idx, nuevoEstado) {
+      const hist = cargarHistorialTandas();
+      if (!hist[idx]) return;
+      hist[idx].estadoTanda = nuevoEstado;
+      guardarHistorialTandas(hist);
+      renderizarModalTandasHist();
+    }
+
+    function imprimirTandaHist(idx) {
+      const hist = cargarHistorialTandas();
+      const tanda = hist[idx];
+      if (!tanda || !Array.isArray(tanda.mesas)) return;
+
+      const listaPdf = tanda.mesas.map((m, i) => ({
+        ...m,
+        rankCiudad: i + 1,
+        ciudadGrupo: (m.ciudad || 'Sin ciudad').trim()
+      }));
+
+      cerrarModalTandasHist();
+      abrirPdfRenovacion(listaPdf, `${tanda.nombre} (${tanda.fecha})`);
+    }
+
+    function eliminarTandaHist(idx) {
+      if (!confirm('¿Eliminar esta tanda archivada del historial?')) return;
+      const hist = cargarHistorialTandas();
+      hist.splice(idx, 1);
+      guardarHistorialTandas(hist);
+      renderizarModalTandasHist();
+    }
+
+    function renderizarModalTandasHist() {
+      const cont = document.getElementById('tandas-hist-contenido');
+      const hist = cargarHistorialTandas();
+      if (!hist.length) {
+        cont.innerHTML = '<div class="p-6 text-center text-slate-400 border border-slate-200 rounded-lg">Aún no hay tandas guardadas.</div>';
+        return;
+      }
+
+      cont.innerHTML = hist.map((t, idx) => {
+        const cantMesas = (t.mesas || []).length;
+        const est = t.estadoTanda || 'Pendiente';
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong class="text-sm font-black text-slate-900">${t.nombre}</strong>
+                <span class="text-slate-500 ml-2">${t.fecha || ''} • ${cantMesas} mesa(s)</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="cambiarEstadoTandaHist(${idx}, this.value)" class="px-2 py-1 border border-slate-300 rounded-lg bg-white font-semibold text-xs">
+                  <option value="Pendiente" ${est === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                  <option value="En curso" ${est === 'En curso' ? 'selected' : ''}>En curso</option>
+                  <option value="Completado" ${est === 'Completado' ? 'selected' : ''}>Completado</option>
+                </select>
+                <button type="button" onclick="imprimirTandaHist(${idx})" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg font-bold">
+                  Ver / Imprimir PDF
+                </button>
+                <button type="button" onclick="eliminarTandaHist(${idx})" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded-lg font-bold">
+                  Borrar
+                </button>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-600">
+              ${(t.mesas || []).map(m => `Mesa ${m.mesa_num} (${m.senor}, ${m.ciudad || '-'})`).join(' • ')}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function aplicarSugerenciaTanda() {
@@ -928,11 +1064,12 @@
       const ciudad = document.getElementById('f-ciudad').value;
       const estado = document.getElementById('f-estado').value;
       const orden = document.getElementById('f-orden') ? document.getElementById('f-orden').value : 'mesa_asc';
+      const umbralBajos = Number(document.getElementById('f-umbral-bajos') ? document.getElementById('f-umbral-bajos').value : 150);
 
       let filtradas = mesas.filter(c => {
         if (ciudad && (c.ciudad || '').trim() !== ciudad) return false;
         if (estado === 'mas_jugadas' && Number(c.jug_mes || 0) <= 0 && Number(c.prom_jug_visita || 0) <= 0) return false;
-        if (estado === 'bajos_juegos' && Number(c.jug_mes || 0) > 150) return false;
+        if (estado === 'bajos_juegos' && Number(c.jug_mes || 0) > umbralBajos) return false;
         if (estado === 'lista_seleccion' && !getRenInfo(c.id).incluida) return false;
         if (estado === 'visitada_mes' && Number(c.visitada_mes || 0) !== 1) return false;
         if (estado === 'sin_visita_mes' && Number(c.visitada_mes || 0) === 1) return false;
@@ -954,6 +1091,9 @@
       } else if (orden === 'prom_jug_desc') {
         filtradas = [...filtradas].sort((a, b) => Number(b.prom_jug_visita || 0) - Number(a.prom_jug_visita || 0) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
       }
+
+      const elCont = document.getElementById('f-contador-mesas');
+      if (elCont) elCont.textContent = `Mostrando ${fmt(filtradas.length)} de ${fmt(mesas.length)} mesas`;
 
       const conSaldo = filtradas.filter(c => Number(c.saldo_actual || 0) > 0);
       const totalSaldo = conSaldo.reduce((s, c) => s + Number(c.saldo_actual || 0), 0);
@@ -1054,6 +1194,7 @@
     function actualizarResumenesRenovacion(listaMostrada) {
       const elLista = document.getElementById('ren-resumen-lista');
       const elSel = document.getElementById('ren-resumen-sel');
+      const elDetalle = document.getElementById('ren-resumen-tanda-detalle');
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
 
       if (elLista) {
@@ -1062,11 +1203,17 @@
           : `Mesas listadas: ${listaMostrada.length}`;
       }
 
+      const selActivas = mesas.filter(m => getRenInfo(m.id).incluida);
+      const cntRen = selActivas.filter(m => getRenInfo(m.id).tipo === 'Renovar').length;
+      const cntRet = selActivas.filter(m => getRenInfo(m.id).tipo === 'Retirar').length;
+      const conGps = selActivas.filter(m => (m.maps_url || '').trim()).length;
+      const conSaldo = selActivas.filter(m => Number(m.saldo_actual || 0) > 0).length;
+
       if (elSel) {
-        const selActivas = mesas.filter(m => getRenInfo(m.id).incluida);
-        const cntRen = selActivas.filter(m => getRenInfo(m.id).tipo === 'Renovar').length;
-        const cntRet = selActivas.filter(m => getRenInfo(m.id).tipo === 'Retirar').length;
         elSel.textContent = `Seleccionadas: ${cntRen} para renovar • ${cntRet} para quitar`;
+      }
+      if (elDetalle) {
+        elDetalle.textContent = `Selección activa: ${selActivas.length} mesa(s) • Con GPS: ${conGps} • Con saldo: ${conSaldo}`;
       }
     }
 
@@ -1157,7 +1304,100 @@
         : '<tr><td colspan="9" class="py-6 text-center text-slate-400">No hay mesas para mostrar con este filtro.</td></tr>';
     }
 
-    function abrirPdfRenovacion(listaDirecta = null) {
+    function descargarCsv(nombreArchivo, filas) {
+      const csvContenido = filas
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';'))
+        .join('\n');
+      const blob = new Blob(['\ufeff' + csvContenido], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombreArchivo;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportarRenovacionCsv() {
+      const seleccionadas = mesas.filter(m => getRenInfo(m.id).incluida);
+      const lista = seleccionadas.length ? seleccionadas : obtenerListaRenovacionFiltrada();
+      const filas = [
+        ['Mesa', 'Responsable', 'Ciudad', 'Local', 'Contacto', 'Juegos Mes', 'Prom. Visita', 'Saldo Gs.', 'Operacion', 'Estado', 'Nota']
+      ];
+      lista.forEach(m => {
+        const ren = getRenInfo(m.id);
+        filas.push([
+          m.mesa_num,
+          m.senor,
+          m.ciudad || '',
+          m.lugar || '',
+          m.calle || '',
+          m.jug_mes || 0,
+          m.prom_jug_visita || 0,
+          m.saldo_actual || 0,
+          ren.tipo,
+          ren.estado,
+          ren.nota || ''
+        ]);
+      });
+      descargarCsv(`renovacion_retiro_${new Date().toISOString().slice(0, 10)}.csv`, filas);
+    }
+
+    function exportarFinanzasCsv() {
+      const d = ultimoReporteFinanzas;
+      if (!d) return;
+      const filas = [
+        ['Tipo', 'Fecha', 'Mesa', 'Responsable / Categoria', 'Ciudad', 'Reloj / Detalle', 'Monto Gs.']
+      ];
+      (d.cobros_mes || []).forEach(c => {
+        filas.push(['Cobro', c.fecha, c.mesa_num, c.senor, c.ciudad || '', `Reloj ${c.reloj}`, c.entrega || 0]);
+      });
+      (d.gastos_mes || []).forEach(g => {
+        filas.push(['Gasto', g.fecha, '', g.categoria, g.ciudad || '', g.descripcion || '', -(Number(g.monto || 0))]);
+      });
+      descargarCsv(`rendicion_${d.mes || 'mes'}.csv`, filas);
+    }
+
+    function exportarPlanificacionJson() {
+      const payload = {
+        seguimientoRen,
+        historialTandas: cargarHistorialTandas(),
+        exportadoEn: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `planificacion_jp_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarPlanificacionJson(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (data.seguimientoRen && typeof data.seguimientoRen === 'object') {
+            seguimientoRen = data.seguimientoRen;
+            guardarSeguimientoLocal();
+          }
+          if (Array.isArray(data.historialTandas)) {
+            guardarHistorialTandas(data.historialTandas);
+          }
+          renderizarMesas();
+          renderizarRenovacion();
+          alert('Planificación restaurada correctamente.');
+        } catch (_) {
+          alert('El archivo JSON no es válido.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function abrirPdfRenovacion(listaDirecta = null, etiquetaExtra = '') {
       const seleccionadas = mesas.filter(m => getRenInfo(m.id).incluida);
       const lista = Array.isArray(listaDirecta)
         ? listaDirecta
@@ -1165,7 +1405,7 @@
 
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
       document.getElementById('pdf-subtitulo').textContent =
-        `Alcance: ${ciudadSel || 'Todas las ciudades'} • Mesas en planilla: ${lista.length}`;
+        `${etiquetaExtra ? etiquetaExtra + ' • ' : ''}Alcance: ${ciudadSel || 'Todas las ciudades'} • Mesas en planilla: ${lista.length}`;
       document.getElementById('pdf-fecha').textContent = new Date().toLocaleDateString('es-PY');
 
       const porCiudad = {};
@@ -1201,7 +1441,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200">
                   ${porCiudad[ciu].map(m => {
-                    const ren = getRenInfo(m.id);
+                    const ren = m.renInfo || getRenInfo(m.id);
                     return `
                       <tr>
                         <td class="py-2 px-2 text-center font-bold text-sm">☐</td>
@@ -1556,6 +1796,7 @@
       const res = await fetch('/api/jp/cobrador/rendicion' + (qs.toString() ? '?' + qs.toString() : ''));
       if (!res.ok) return;
       const d = await res.json();
+      ultimoReporteFinanzas = d;
 
       document.getElementById('d-cobrado-hoy').textContent = fmt(d.total_cobrado) + ' Gs.';
       document.getElementById('d-gastos-hoy').textContent = fmt(d.total_gastos) + ' Gs.';

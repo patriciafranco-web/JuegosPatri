@@ -66,7 +66,7 @@
         <span class="bg-slate-800 border border-slate-700 text-amber-400 font-black px-2.5 py-1.5 rounded-lg text-xs tracking-wider">JP</span>
         <div>
           <h1 class="font-bold text-sm leading-tight tracking-wide uppercase">Modo Dueña — Juegos Patri</h1>
-          <p class="text-[11px] text-slate-400">Control de parque de mesas, fichas de cobro, rutas, finanzas y renovación</p>
+          <p class="text-[11px] text-slate-400">Control de parque de mesas, fichas de cobro, rutas, finanzas y renovación / retiro</p>
         </div>
       </div>
 
@@ -150,7 +150,7 @@
       </button>
       <button id="btn-tab-renovacion" type="button" onclick="cambiarTab('renovacion')"
         class="px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        Renovación (Tandas de 4)
+        Renovación y Retiro
       </button>
     </nav>
 
@@ -168,7 +168,8 @@
           class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
           <option value="todas">Todas las mesas</option>
           <option value="mas_jugadas">Mayor movimiento</option>
-          <option value="lista_renovacion">En seguimiento renovación</option>
+          <option value="bajos_juegos">Bajos juegos (candidatas a quitar)</option>
+          <option value="lista_seleccion">Seleccionadas para planilla</option>
           <option value="visitada_mes">Visitadas este mes</option>
           <option value="sin_visita_mes">Sin visitar este mes</option>
           <option value="con_saldo">Con saldo pendiente</option>
@@ -179,6 +180,7 @@
           class="px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
           <option value="mesa_asc">Orden: N° Mesa</option>
           <option value="jug_mes_desc">Orden: Más juegos / mes</option>
+          <option value="jug_mes_asc">Orden: Menos juegos / mes</option>
           <option value="prom_jug_desc">Orden: Mayor prom. / visita</option>
         </select>
       </div>
@@ -393,18 +395,22 @@
       </div>
     </section>
 
-    <!-- TAB 4: RENOVACIÓN EN TANDAS DE 4 Y PDF PARA FUNCIONARIOS -->
+    <!-- TAB 4: RENOVACIÓN Y RETIRO (SELECCIÓN LIBRE + TANDAS + PDF) -->
     <section id="sec-renovacion" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Plan de Renovación por Tandas de 4 Mesas</h3>
-            <p class="text-xs text-slate-500">Selecciona las 4 mesas con mayor movimiento para cada salida y emite la planilla PDF para el equipo.</p>
+            <h3 class="text-sm font-bold text-slate-900">Renovación y Retiro de Mesas</h3>
+            <p class="text-xs text-slate-500">Elige manualmente las mesas que deseas renovar o quitar (bajos juegos), o arma tandas rápidas y genera el PDF.</p>
           </div>
           <div class="flex flex-wrap gap-2 text-xs font-bold">
-            <button type="button" onclick="prepararTandaTop4()"
+            <button type="button" onclick="aplicarSugerenciaTanda()"
               class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-lg transition">
-              Seleccionar Top 4 y Abrir PDF
+              Marcar Tanda Sugerida
+            </button>
+            <button type="button" onclick="limpiarSeleccionPlanilla()"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg transition">
+              Limpiar Selección
             </button>
             <button type="button" onclick="abrirPdfRenovacion()"
               class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg transition">
@@ -413,7 +419,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
           <div>
             <label class="block font-bold text-slate-600 mb-1">Ciudad</label>
             <select id="ren-ciudad" onchange="renderizarRenovacion()"
@@ -422,29 +428,38 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Criterio de Ranking</label>
+            <label class="block font-bold text-slate-600 mb-1">Tipo de Operación</label>
+            <select id="ren-operacion" onchange="renderizarRenovacion()"
+              class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
+              <option value="renovar">Renovar (más juegos)</option>
+              <option value="retirar">Quitar / Retirar (bajos juegos)</option>
+              <option value="ambas">Renovar y Retirar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Criterio de Orden</label>
             <select id="ren-criterio" onchange="renderizarRenovacion()"
               class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
-              <option value="jug_mes">Más juegos en el mes</option>
-              <option value="prom_jug">Mayor promedio por visita</option>
+              <option value="jug_mes">Juegos en el mes</option>
+              <option value="prom_jug">Promedio por visita</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Tamaño de Tanda</label>
+            <label class="block font-bold text-slate-600 mb-1">Cantidad en Tanda</label>
             <select id="ren-top-n" onchange="renderizarRenovacion()"
               class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
-              <option value="4" selected>Top 4 (1 viaje)</option>
-              <option value="8">Top 8 (2 viajes)</option>
-              <option value="12">Top 12 (3 viajes)</option>
-              <option value="0">Todas las mesas</option>
+              <option value="4" selected>4 mesas</option>
+              <option value="8">8 mesas</option>
+              <option value="12">12 mesas</option>
+              <option value="0">Todas las filtradas</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Vista de Lista</label>
+            <label class="block font-bold text-slate-600 mb-1">Mostrar</label>
             <select id="ren-solo-seguimiento" onchange="renderizarRenovacion()"
               class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
-              <option value="ranking">Ranking de rendimiento</option>
-              <option value="seguimiento">Solo en lista de renovación</option>
+              <option value="ranking">Ranking según operación</option>
+              <option value="seleccionadas">Solo seleccionadas por mí</option>
             </select>
           </div>
         </div>
@@ -455,15 +470,15 @@
           <table class="w-full text-left border-collapse text-xs">
             <thead class="bg-slate-900 text-slate-100 uppercase text-[10px] tracking-wider">
               <tr>
-                <th class="py-3 px-3">Orden</th>
+                <th class="py-3 px-3">Sel.</th>
+                <th class="py-3 px-3">Pos.</th>
                 <th class="py-3 px-3">Mesa / Responsable</th>
                 <th class="py-3 px-3">Ciudad / Local / Tel.</th>
                 <th class="py-3 px-3">Juegos Mes</th>
                 <th class="py-3 px-3">Prom. / Visita</th>
                 <th class="py-3 px-3">Saldo</th>
-                <th class="py-3 px-3">Estado</th>
-                <th class="py-3 px-3">Nota de Cambio</th>
-                <th class="py-3 px-3 text-right">Tanda</th>
+                <th class="py-3 px-3">Acción / Estado</th>
+                <th class="py-3 px-3">Nota / Motivo</th>
               </tr>
             </thead>
             <tbody id="ren-tabla" class="divide-y divide-slate-100"></tbody>
@@ -479,7 +494,7 @@
     <div class="pdf-sheet bg-white rounded-xl max-w-5xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="no-print flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Planilla de Renovación para Funcionarios</h3>
+          <h3 class="text-base font-bold text-slate-900">Planilla para Funcionarios — Renovación y Retiro</h3>
           <p class="text-xs text-slate-500">Utiliza "Imprimir / Guardar PDF" y selecciona "Guardar como PDF" en el destino.</p>
         </div>
         <div class="flex items-center gap-2">
@@ -494,7 +509,7 @@
 
       <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-3 text-xs">
         <div>
-          <strong class="text-sm font-black text-slate-900 uppercase tracking-wide">Juegos Patri — Orden de Trabajo de Renovación</strong>
+          <strong class="text-sm font-black text-slate-900 uppercase tracking-wide">Juegos Patri — Orden de Trabajo de Campo</strong>
           <div id="pdf-subtitulo" class="text-slate-600 mt-1"></div>
         </div>
         <div class="text-right text-slate-600 space-y-1">
@@ -644,7 +659,7 @@
     const fmt = (n) => Number(n || 0).toLocaleString('es-PY');
     const PARQUE_TOTAL = 400;
     const ALQUILADAS_BASE = 210;
-    const STORAGE_REN_KEY = 'jp_renovacion_seguimiento_v1';
+    const STORAGE_REN_KEY = 'jp_renovacion_seguimiento_v2';
 
     let mesas = [];
     let mesaActiva = null;
@@ -671,20 +686,37 @@
     function getRenInfo(id) {
       return seguimientoRen[String(id)] || {
         incluida: false,
-        estado: 'Prioridad renovación',
+        tipo: 'Renovar',
+        estado: 'Pendiente',
         nota: ''
       };
     }
 
-    function toggleRenovacion(id) {
+    function toggleSeleccionMesa(id, tipoDefault = null) {
+      const key = String(id);
+      const actual = getRenInfo(id);
+      const opSel = document.getElementById('ren-operacion') ? document.getElementById('ren-operacion').value : 'renovar';
+      const tipoAsignar = tipoDefault || (opSel === 'retirar' ? 'Retirar' : (actual.tipo || 'Renovar'));
+
+      seguimientoRen[key] = {
+        ...actual,
+        incluida: !actual.incluida,
+        tipo: tipoAsignar
+      };
+      guardarSeguimientoLocal();
+      renderizarMesas();
+      renderizarRenovacion();
+    }
+
+    function setTipoOperacionMesa(id, tipo) {
       const key = String(id);
       const actual = getRenInfo(id);
       seguimientoRen[key] = {
         ...actual,
-        incluida: !actual.incluida
+        incluida: true,
+        tipo
       };
       guardarSeguimientoLocal();
-      renderizarMesas();
       renderizarRenovacion();
     }
 
@@ -710,35 +742,50 @@
       guardarSeguimientoLocal();
     }
 
-    function prepararTandaTop4() {
+    function limpiarSeleccionPlanilla() {
+      Object.keys(seguimientoRen).forEach(k => {
+        seguimientoRen[k] = { ...seguimientoRen[k], incluida: false };
+      });
+      guardarSeguimientoLocal();
+      renderizarMesas();
+      renderizarRenovacion();
+    }
+
+    function aplicarSugerenciaTanda() {
+      const op = document.getElementById('ren-operacion') ? document.getElementById('ren-operacion').value : 'renovar';
       const criterio = document.getElementById('ren-criterio') ? document.getElementById('ren-criterio').value : 'jug_mes';
+      const topN = Number(document.getElementById('ren-top-n') ? document.getElementById('ren-top-n').value : 4);
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
-      const scoreFn = (m) => criterio === 'prom_jug'
+
+      const valFn = (m) => criterio === 'prom_jug'
         ? Number(m.prom_jug_visita || 0)
         : Number(m.jug_mes || 0);
 
-      const candidatas = mesas
-        .filter(m => !ciudadSel || (m.ciudad || '').trim() === ciudadSel)
-        .filter(m => getRenInfo(m.id).estado !== 'Renovada')
-        .sort((a, b) => scoreFn(b) - scoreFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0))
-        .slice(0, 4);
+      let base = mesas.filter(m => !ciudadSel || (m.ciudad || '').trim() === ciudadSel);
+      base = base.filter(m => getRenInfo(m.id).estado !== 'Completado');
 
-      candidatas.forEach(m => {
+      if (op === 'retirar') {
+        base.sort((a, b) => valFn(a) - valFn(b) || Number(a.jug_mes || 0) - Number(b.jug_mes || 0));
+      } else {
+        base.sort((a, b) => valFn(b) - valFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
+      }
+
+      const seleccion = topN > 0 ? base.slice(0, topN) : base;
+      const tipoMarcado = op === 'retirar' ? 'Retirar' : 'Renovar';
+
+      seleccion.forEach(m => {
         const actual = getRenInfo(m.id);
         seguimientoRen[String(m.id)] = {
           ...actual,
           incluida: true,
-          estado: actual.estado === 'Renovada' ? 'Prioridad renovación' : (actual.estado || 'Prioridad renovación')
+          tipo: tipoMarcado,
+          estado: actual.estado === 'Completado' ? 'Pendiente' : (actual.estado || 'Pendiente')
         };
       });
 
       guardarSeguimientoLocal();
-      if (document.getElementById('ren-top-n')) {
-        document.getElementById('ren-top-n').value = '4';
-      }
       renderizarMesas();
       renderizarRenovacion();
-      abrirPdfRenovacion(candidatas);
     }
 
     function cambiarTab(tab) {
@@ -838,7 +885,8 @@
       let filtradas = mesas.filter(c => {
         if (ciudad && (c.ciudad || '').trim() !== ciudad) return false;
         if (estado === 'mas_jugadas' && Number(c.jug_mes || 0) <= 0 && Number(c.prom_jug_visita || 0) <= 0) return false;
-        if (estado === 'lista_renovacion' && !getRenInfo(c.id).incluida) return false;
+        if (estado === 'bajos_juegos' && Number(c.jug_mes || 0) > 150) return false;
+        if (estado === 'lista_seleccion' && !getRenInfo(c.id).incluida) return false;
         if (estado === 'visitada_mes' && Number(c.visitada_mes || 0) !== 1) return false;
         if (estado === 'sin_visita_mes' && Number(c.visitada_mes || 0) === 1) return false;
         if (estado === 'con_saldo' && Number(c.saldo_actual || 0) <= 0) return false;
@@ -854,6 +902,8 @@
 
       if (estado === 'mas_jugadas' || orden === 'jug_mes_desc') {
         filtradas = [...filtradas].sort((a, b) => Number(b.jug_mes || 0) - Number(a.jug_mes || 0) || Number(b.prom_jug_visita || 0) - Number(a.prom_jug_visita || 0));
+      } else if (estado === 'bajos_juegos' || orden === 'jug_mes_asc') {
+        filtradas = [...filtradas].sort((a, b) => Number(a.jug_mes || 0) - Number(b.jug_mes || 0) || Number(a.prom_jug_visita || 0) - Number(b.prom_jug_visita || 0));
       } else if (orden === 'prom_jug_desc') {
         filtradas = [...filtradas].sort((a, b) => Number(b.prom_jug_visita || 0) - Number(a.prom_jug_visita || 0) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
       }
@@ -898,7 +948,8 @@
                   : `<span class="text-slate-400">Sin GPS</span>`}
               </td>
               <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                <button type="button" onclick="toggleRenovacion(${c.id})" class="${ren.incluida ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-semibold">${ren.incluida ? 'En tanda' : 'Renovar'}</button>
+                <button type="button" onclick="toggleSeleccionMesa(${c.id}, 'Renovar')" class="${ren.incluida && ren.tipo === 'Renovar' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-semibold">${ren.incluida && ren.tipo === 'Renovar' ? 'Renovar ✓' : 'Renovar'}</button>
+                <button type="button" onclick="toggleSeleccionMesa(${c.id}, 'Retirar')" class="${ren.incluida && ren.tipo === 'Retirar' ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-semibold">${ren.incluida && ren.tipo === 'Retirar' ? 'Quitar ✓' : 'Quitar'}</button>
                 <button type="button" onclick="abrirFicha(${c.id})" class="bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1 rounded font-semibold">Ficha</button>
                 <button type="button" onclick="abrirModalMesa(${c.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded font-semibold">Editar</button>
                 <button type="button" onclick="borrarMesaDuena(${c.id}, '${c.mesa_num}', '${String(c.senor || '').replace(/'/g, '')}')" class="bg-rose-50 hover:bg-rose-100 text-rose-800 px-2.5 py-1 rounded font-semibold">Baja</button>
@@ -911,46 +962,40 @@
 
     function obtenerListaRenovacionFiltrada() {
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
+      const op = document.getElementById('ren-operacion') ? document.getElementById('ren-operacion').value : 'renovar';
       const criterio = document.getElementById('ren-criterio') ? document.getElementById('ren-criterio').value : 'jug_mes';
       const topN = Number(document.getElementById('ren-top-n') ? document.getElementById('ren-top-n').value : 4);
       const modo = document.getElementById('ren-solo-seguimiento') ? document.getElementById('ren-solo-seguimiento').value : 'ranking';
 
-      const scoreFn = (m) => criterio === 'prom_jug'
+      const valFn = (m) => criterio === 'prom_jug'
         ? Number(m.prom_jug_visita || 0)
         : Number(m.jug_mes || 0);
 
       let base = mesas.filter(m => !ciudadSel || (m.ciudad || '').trim() === ciudadSel);
-      if (modo === 'seguimiento') {
-        base = base.filter(m => getRenInfo(m.id).incluida);
-      }
 
-      if (ciudadSel) {
-        const ordenadas = [...base].sort((a, b) => scoreFn(b) - scoreFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
-        const cortadas = (modo === 'ranking' && topN > 0) ? ordenadas.slice(0, topN) : ordenadas;
-        return cortadas.map((m, idx) => ({
+      if (modo === 'seleccionadas') {
+        base = base.filter(m => getRenInfo(m.id).incluida);
+        if (op === 'renovar') base = base.filter(m => getRenInfo(m.id).tipo === 'Renovar');
+        if (op === 'retirar') base = base.filter(m => getRenInfo(m.id).tipo === 'Retirar');
+        return base.map((m, idx) => ({
           ...m,
           rankCiudad: idx + 1,
-          ciudadGrupo: ciudadSel
+          ciudadGrupo: (m.ciudad || 'Sin ciudad').trim()
         }));
       }
 
-      const agrupado = {};
-      base.forEach(m => {
-        const ciu = (m.ciudad || 'Sin ciudad').trim();
-        agrupado[ciu] = agrupado[ciu] || [];
-        agrupado[ciu].push(m);
-      });
+      if (op === 'retirar') {
+        base.sort((a, b) => valFn(a) - valFn(b) || Number(a.jug_mes || 0) - Number(b.jug_mes || 0));
+      } else {
+        base.sort((a, b) => valFn(b) - valFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
+      }
 
-      const resultado = [];
-      Object.keys(agrupado).sort().forEach(ciu => {
-        const ordenadas = [...agrupado[ciu]].sort((a, b) => scoreFn(b) - scoreFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
-        const cortadas = (modo === 'ranking' && topN > 0) ? ordenadas.slice(0, topN) : ordenadas;
-        cortadas.forEach((m, idx) => {
-          resultado.push({ ...m, rankCiudad: idx + 1, ciudadGrupo: ciu });
-        });
-      });
-
-      return resultado;
+      const cortadas = topN > 0 ? base.slice(0, topN) : base;
+      return cortadas.map((m, idx) => ({
+        ...m,
+        rankCiudad: idx + 1,
+        ciudadGrupo: (m.ciudad || 'Sin ciudad').trim()
+      }));
     }
 
     function renderizarRenovacion() {
@@ -962,7 +1007,11 @@
         ? lista.map(m => {
             const ren = getRenInfo(m.id);
             return `
-              <tr class="hover:bg-slate-50">
+              <tr class="hover:bg-slate-50 ${ren.incluida ? 'bg-slate-50/70' : ''}">
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                  <input type="checkbox" ${ren.incluida ? 'checked' : ''} onchange="toggleSeleccionMesa(${m.id})"
+                    class="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer" />
+                </td>
                 <td class="py-2.5 px-3 font-black whitespace-nowrap">#${m.rankCiudad}</td>
                 <td class="py-2.5 px-3">
                   <div class="font-bold text-slate-900">Mesa ${m.mesa_num}</div>
@@ -972,26 +1021,23 @@
                   <div class="font-semibold text-slate-800">${m.ciudad || 'Sin ciudad'} ${m.lugar ? '• ' + m.lugar : ''}</div>
                   <div class="text-[11px] text-slate-500">${m.calle || 'Sin teléfono'}</div>
                 </td>
-                <td class="py-2.5 px-3 font-bold text-emerald-700 whitespace-nowrap">${fmt(m.jug_mes || 0)}</td>
-                <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${fmt(m.prom_jug_visita || 0)}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${fmt(m.jug_mes || 0)}</td>
+                <td class="py-2.5 px-3 font-semibold text-slate-700 whitespace-nowrap">${fmt(m.prom_jug_visita || 0)}</td>
                 <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${fmt(m.saldo_actual || 0)} Gs.</td>
-                <td class="py-2.5 px-3">
-                  <select onchange="setEstadoRenovacion(${m.id}, this.value)" class="px-2 py-1 border border-slate-300 rounded-lg bg-slate-50 font-semibold text-xs">
-                    <option value="Prioridad renovación" ${ren.estado === 'Prioridad renovación' ? 'selected' : ''}>Prioridad renovación</option>
-                    <option value="En seguimiento" ${ren.estado === 'En seguimiento' ? 'selected' : ''}>En seguimiento</option>
-                    <option value="Pendiente de evaluar" ${ren.estado === 'Pendiente de evaluar' ? 'selected' : ''}>Pendiente de evaluar</option>
-                    <option value="Renovada" ${ren.estado === 'Renovada' ? 'selected' : ''}>Renovada</option>
+                <td class="py-2.5 px-3 space-y-1">
+                  <select onchange="setTipoOperacionMesa(${m.id}, this.value)" class="block w-full px-2 py-1 border border-slate-300 rounded-lg bg-white font-bold text-xs">
+                    <option value="Renovar" ${ren.tipo === 'Renovar' ? 'selected' : ''}>Renovar</option>
+                    <option value="Retirar" ${ren.tipo === 'Retirar' ? 'selected' : ''}>Retirar / Quitar</option>
+                  </select>
+                  <select onchange="setEstadoRenovacion(${m.id}, this.value)" class="block w-full px-2 py-1 border border-slate-300 rounded-lg bg-slate-50 font-semibold text-[11px]">
+                    <option value="Pendiente" ${ren.estado === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                    <option value="En curso" ${ren.estado === 'En curso' ? 'selected' : ''}>En curso</option>
+                    <option value="Completado" ${ren.estado === 'Completado' ? 'selected' : ''}>Completado</option>
                   </select>
                 </td>
                 <td class="py-2.5 px-3">
                   <input type="text" value="${(ren.nota || '').replace(/"/g, '&quot;')}" oninput="setNotaRenovacion(${m.id}, this.value)"
-                    placeholder="Detalle del cambio" class="w-44 px-2.5 py-1 border border-slate-300 rounded-lg text-xs bg-slate-50" />
-                </td>
-                <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                  <button type="button" onclick="toggleRenovacion(${m.id})"
-                    class="${ren.incluida ? 'bg-rose-50 text-rose-800 hover:bg-rose-100' : 'bg-slate-900 text-white hover:bg-slate-800'} px-2.5 py-1 rounded font-semibold">
-                    ${ren.incluida ? 'Quitar' : 'Incluir'}
-                  </button>
+                    placeholder="Ej: Bajos juegos / Cambio mesa" class="w-44 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-slate-50" />
                 </td>
               </tr>
             `;
@@ -1000,10 +1046,14 @@
     }
 
     function abrirPdfRenovacion(listaDirecta = null) {
-      const lista = Array.isArray(listaDirecta) ? listaDirecta : obtenerListaRenovacionFiltrada();
+      const seleccionadas = mesas.filter(m => getRenInfo(m.id).incluida);
+      const lista = Array.isArray(listaDirecta)
+        ? listaDirecta
+        : (seleccionadas.length ? seleccionadas.map((m, idx) => ({ ...m, rankCiudad: idx + 1, ciudadGrupo: (m.ciudad || 'Sin ciudad').trim() })) : obtenerListaRenovacionFiltrada());
+
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
       document.getElementById('pdf-subtitulo').textContent =
-        `Alcance: ${ciudadSel || 'Todas las ciudades'} • Tanda: ${lista.length} mesa(s)`;
+        `Alcance: ${ciudadSel || 'Todas las ciudades'} • Mesas en planilla: ${lista.length}`;
       document.getElementById('pdf-fecha').textContent = new Date().toLocaleDateString('es-PY');
 
       const porCiudad = {};
@@ -1033,8 +1083,8 @@
                     <th class="py-1.5 px-2">Responsable y Teléfono</th>
                     <th class="py-1.5 px-2">Local y GPS</th>
                     <th class="py-1.5 px-2">Juegos Mes / Prom.</th>
-                    <th class="py-1.5 px-2">Estado / Nota</th>
-                    <th class="py-1.5 px-2 w-48">Reloj Cambio / Observación</th>
+                    <th class="py-1.5 px-2">Operación / Nota</th>
+                    <th class="py-1.5 px-2 w-48">Reloj / Observación</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
@@ -1055,7 +1105,7 @@
                         </td>
                         <td class="py-2 px-2 font-semibold text-slate-900">${fmt(m.jug_mes || 0)} / prom. ${fmt(m.prom_jug_visita || 0)}</td>
                         <td class="py-2 px-2">
-                          <div class="font-semibold text-slate-900">${ren.estado}</div>
+                          <div class="font-bold text-slate-900">${ren.tipo} (${ren.estado})</div>
                           <div class="text-[10px] text-slate-600">${ren.nota || '-'}</div>
                         </td>
                         <td class="py-2 px-2 text-[10px] text-slate-700 leading-relaxed">

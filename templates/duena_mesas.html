@@ -466,6 +466,10 @@
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="ren-resumen-lista" class="font-bold text-slate-700">Mostrando mesas</span>
+          <span id="ren-resumen-sel" class="font-semibold text-slate-600">Seleccionadas: 0 para renovar • 0 para quitar</span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="bg-slate-900 text-slate-100 uppercase text-[10px] tracking-wider">
@@ -960,6 +964,25 @@
         : '<tr><td colspan="9" class="py-6 text-center text-slate-400">No hay mesas que coincidan con el filtro.</td></tr>';
     }
 
+    function actualizarResumenesRenovacion(listaMostrada) {
+      const elLista = document.getElementById('ren-resumen-lista');
+      const elSel = document.getElementById('ren-resumen-sel');
+      const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
+
+      if (elLista) {
+        elLista.textContent = ciudadSel
+          ? `Todas las mesas en ${ciudadSel}: ${listaMostrada.length}`
+          : `Mesas listadas: ${listaMostrada.length}`;
+      }
+
+      if (elSel) {
+        const selActivas = mesas.filter(m => getRenInfo(m.id).incluida);
+        const cntRen = selActivas.filter(m => getRenInfo(m.id).tipo === 'Renovar').length;
+        const cntRet = selActivas.filter(m => getRenInfo(m.id).tipo === 'Retirar').length;
+        elSel.textContent = `Seleccionadas: ${cntRen} para renovar • ${cntRet} para quitar`;
+      }
+    }
+
     function obtenerListaRenovacionFiltrada() {
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
       const op = document.getElementById('ren-operacion') ? document.getElementById('ren-operacion').value : 'renovar';
@@ -990,7 +1013,7 @@
         base.sort((a, b) => valFn(b) - valFn(a) || Number(b.jug_mes || 0) - Number(a.jug_mes || 0));
       }
 
-      const cortadas = topN > 0 ? base.slice(0, topN) : base;
+      const cortadas = (!ciudadSel && topN > 0) ? base.slice(0, topN) : base;
       return cortadas.map((m, idx) => ({
         ...m,
         rankCiudad: idx + 1,
@@ -1000,6 +1023,7 @@
 
     function renderizarRenovacion() {
       const lista = obtenerListaRenovacionFiltrada();
+      actualizarResumenesRenovacion(lista);
       const tbody = document.getElementById('ren-tabla');
       if (!tbody) return;
 
@@ -1007,7 +1031,7 @@
         ? lista.map(m => {
             const ren = getRenInfo(m.id);
             return `
-              <tr class="hover:bg-slate-50 ${ren.incluida ? 'bg-slate-50/70' : ''}">
+              <tr class="hover:bg-slate-50 ${ren.incluida ? 'bg-slate-50/80' : ''}">
                 <td class="py-2.5 px-3 whitespace-nowrap">
                   <input type="checkbox" ${ren.incluida ? 'checked' : ''} onchange="toggleSeleccionMesa(${m.id})"
                     class="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer" />

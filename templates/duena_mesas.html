@@ -8,25 +8,52 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
     @media print {
-      body * { visibility: hidden !important; }
-      #modal-pdf-renovacion, #modal-pdf-renovacion * { visibility: visible !important; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      header, nav, main, #modal-ficha, #modal-mesa, .no-print {
+        display: none !important;
+      }
       #modal-pdf-renovacion {
+        display: block !important;
         position: static !important;
         inset: auto !important;
         background: #ffffff !important;
         padding: 0 !important;
+        margin: 0 !important;
         overflow: visible !important;
       }
-      .no-print { display: none !important; }
       .pdf-sheet {
         box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
         max-width: 100% !important;
+        width: 100% !important;
         max-height: none !important;
+        overflow: visible !important;
         padding: 0 !important;
       }
-      table { page-break-inside: auto; }
-      tr { page-break-inside: avoid; page-break-after: auto; }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        page-break-inside: auto;
+      }
+      th, td {
+        border: 1px solid #cbd5e1 !important;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
     }
   </style>
 </head>
@@ -976,7 +1003,7 @@
       const lista = Array.isArray(listaDirecta) ? listaDirecta : obtenerListaRenovacionFiltrada();
       const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
       document.getElementById('pdf-subtitulo').textContent =
-        `Alcance: ${ciudadSel || 'Todas las ciudades'} • Mesas en planilla: ${lista.length}`;
+        `Alcance: ${ciudadSel || 'Todas las ciudades'} • Tanda: ${lista.length} mesa(s)`;
       document.getElementById('pdf-fecha').textContent = new Date().toLocaleDateString('es-PY');
 
       const porCiudad = {};
@@ -992,22 +1019,22 @@
       } else {
         cont.innerHTML = Object.keys(porCiudad).map(ciu => `
           <div class="space-y-1.5">
-            <div class="bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg font-bold text-slate-900 flex justify-between">
+            <div class="bg-slate-900 text-white px-3 py-1.5 rounded font-bold text-xs flex justify-between items-center">
               <span>CIUDAD: ${ciu.toUpperCase()}</span>
-              <span>${porCiudad[ciu].length} mesa(s)</span>
+              <span class="text-amber-400">${porCiudad[ciu].length} MESA(S)</span>
             </div>
-            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <div class="overflow-x-auto border border-slate-300 rounded">
               <table class="w-full text-left border-collapse text-[11px]">
-                <thead class="bg-slate-800 text-white uppercase text-[10px]">
+                <thead class="bg-slate-100 text-slate-800 uppercase text-[10px] border-b border-slate-300">
                   <tr>
-                    <th class="py-1.5 px-2">Listo</th>
-                    <th class="py-1.5 px-2">Pos.</th>
-                    <th class="py-1.5 px-2">Mesa</th>
-                    <th class="py-1.5 px-2">Responsable / Tel.</th>
-                    <th class="py-1.5 px-2">Local / GPS</th>
+                    <th class="py-1.5 px-2 w-10 text-center">OK</th>
+                    <th class="py-1.5 px-2 w-12">Pos.</th>
+                    <th class="py-1.5 px-2 w-20">Mesa</th>
+                    <th class="py-1.5 px-2">Responsable y Teléfono</th>
+                    <th class="py-1.5 px-2">Local y GPS</th>
                     <th class="py-1.5 px-2">Juegos Mes / Prom.</th>
                     <th class="py-1.5 px-2">Estado / Nota</th>
-                    <th class="py-1.5 px-2">Reloj Cambio / Observación</th>
+                    <th class="py-1.5 px-2 w-48">Reloj Cambio / Observación</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
@@ -1015,23 +1042,26 @@
                     const ren = getRenInfo(m.id);
                     return `
                       <tr>
-                        <td class="py-2 px-2 text-center font-bold">☐</td>
-                        <td class="py-2 px-2 font-bold">#${m.ordenVisual}</td>
-                        <td class="py-2 px-2 font-bold">Mesa ${m.mesa_num}</td>
+                        <td class="py-2 px-2 text-center font-bold text-sm">☐</td>
+                        <td class="py-2 px-2 font-bold text-slate-900">#${m.ordenVisual}</td>
+                        <td class="py-2 px-2 font-bold text-slate-900">Mesa ${m.mesa_num}</td>
                         <td class="py-2 px-2">
-                          <div class="font-semibold">${m.senor}</div>
-                          <div class="text-[10px] text-slate-600">${m.calle || 'Sin tel.'}</div>
+                          <div class="font-bold text-slate-900">${m.senor}</div>
+                          <div class="text-[10px] text-slate-600">${m.calle || 'Sin teléfono'}</div>
                         </td>
                         <td class="py-2 px-2">
-                          <div>${m.lugar || '-'}</div>
+                          <div class="font-medium text-slate-800">${m.lugar || '-'}</div>
                           <div class="text-[10px] text-slate-600">${(m.maps_url || '').trim() ? 'Con GPS' : 'Sin GPS'}</div>
                         </td>
-                        <td class="py-2 px-2 font-semibold">${fmt(m.jug_mes || 0)} / prom. ${fmt(m.prom_jug_visita || 0)}</td>
+                        <td class="py-2 px-2 font-semibold text-slate-900">${fmt(m.jug_mes || 0)} / prom. ${fmt(m.prom_jug_visita || 0)}</td>
                         <td class="py-2 px-2">
-                          <div class="font-semibold">${ren.estado}</div>
-                          <div class="text-[10px] text-slate-600">${ren.nota || ''}</div>
+                          <div class="font-semibold text-slate-900">${ren.estado}</div>
+                          <div class="text-[10px] text-slate-600">${ren.nota || '-'}</div>
                         </td>
-                        <td class="py-2 px-2 text-slate-500">Reloj: ________ | Obs: ______________</td>
+                        <td class="py-2 px-2 text-[10px] text-slate-700 leading-relaxed">
+                          <div>Reloj: _________________</div>
+                          <div>Obs: ___________________</div>
+                        </td>
                       </tr>
                     `;
                   }).join('')}

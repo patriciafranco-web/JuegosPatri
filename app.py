@@ -1717,6 +1717,7 @@ def jp_clientes_api():
     if request.method == "GET":
         q = request.args.get("q", "").strip()
         ciudad = request.args.get("ciudad", "").strip()
+        orden = request.args.get("orden", "").strip()
         like_mes = time.strftime("%Y-%m") + "%"
 
         sql = """
@@ -1724,6 +1725,27 @@ def jp_clientes_api():
                    COALESCE((SELECT reloj FROM jp_lecturas WHERE cliente_id = c.id ORDER BY id DESC LIMIT 1), 0) AS ultimo_reloj,
                    COALESCE((SELECT fecha FROM jp_lecturas WHERE cliente_id = c.id ORDER BY id DESC LIMIT 1), '') AS ultima_fecha,
                    COALESCE((SELECT saldo_resultante FROM jp_lecturas WHERE cliente_id = c.id ORDER BY id DESC LIMIT 1), 0) AS saldo_actual,
+                   COALESCE((
+                       SELECT SUM(COALESCE(l.cant_jug, 0))
+                       FROM jp_lecturas l
+                       WHERE l.cliente_id = c.id
+                         AND l.fecha LIKE ?
+                         AND COALESCE(l.observacion, '') NOT LIKE '%Migración inicial desde local%'
+                   ), 0) AS jug_mes,
+                   COALESCE((
+                       SELECT ROUND(AVG(COALESCE(l.cant_jug, 0)), 1)
+                       FROM jp_lecturas l
+                       WHERE l.cliente_id = c.id
+                         AND COALESCE(l.cant_jug, 0) > 0
+                         AND COALESCE(l.observacion, '') NOT LIKE '%Migración inicial desde local%'
+                   ), 0) AS prom_jug_visita,
+                   COALESCE((
+                       SELECT COUNT(*)
+                       FROM jp_lecturas l
+                       WHERE l.cliente_id = c.id
+                         AND l.fecha LIKE ?
+                         AND COALESCE(l.observacion, '') NOT LIKE '%Migración inicial desde local%'
+                   ), 0) AS visitas_mes,
                    CASE WHEN (
                        EXISTS (
                            SELECT 1 FROM jp_lecturas l
@@ -1752,7 +1774,7 @@ def jp_clientes_api():
             FROM jp_clientes c
             WHERE c.activo = 1
         """
-        params = []
+        params = [like_mes, like_mes, like_mes, like_mes, like_mes, like_mes]
         if q:
             sql += " AND (c.mesa_num LIKE ? OR c.senor LIKE ? OR c.lugar LIKE ? OR c.calle LIKE ? OR c.ciudad LIKE ?)"
             like = f"%{q}%"
@@ -1761,10 +1783,13 @@ def jp_clientes_api():
             sql += " AND c.ciudad = ?"
             params.append(ciudad)
 
-        sql += " ORDER BY CAST(c.mesa_num AS INTEGER) ASC, c.mesa_num ASC"
+        if orden == "mas_jugadas":
+            sql += " ORDER BY jug_mes DESC, prom_jug_visita DESC, CAST(c.mesa_num AS INTEGER) ASC"
+        else:
+            sql += " ORDER BY CAST(c.mesa_num AS INTEGER) ASC, c.mesa_num ASC"
 
         conn = get_db()
-        rows = [dict(r) for r in conn.execute(sql, [like_mes, like_mes, like_mes, like_mes] + params).fetchall()]
+        rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
         ciudades = [
             r["ciudad"] for r in conn.execute(
                 "SELECT DISTINCT ciudad FROM jp_clientes WHERE activo = 1 AND ciudad != '' ORDER BY ciudad"

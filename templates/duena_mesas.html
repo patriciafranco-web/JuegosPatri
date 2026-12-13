@@ -408,6 +408,10 @@
               class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-lg transition">
               Marcar Tanda Sugerida
             </button>
+            <button type="button" onclick="guardarYArchivarTanda()"
+              class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg transition">
+              Guardar Tanda y Nueva
+            </button>
             <button type="button" onclick="limpiarSeleccionPlanilla()"
               class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg transition">
               Limpiar Selección
@@ -445,7 +449,7 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Cantidad en Tanda</label>
+            <label class="block font-bold text-slate-600 mb-1">Cantidad en Tanda (sin ciudad)</label>
             <select id="ren-top-n" onchange="renderizarRenovacion()"
               class="w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-slate-50 font-semibold">
               <option value="4" selected>4 mesas</option>
@@ -464,6 +468,9 @@
           </div>
         </div>
       </div>
+
+      <!-- TIEMPO ESTIMADO POR CIUDAD (1 VIAJE/MES • 4 MESAS/VIAJE) -->
+      <div id="ren-estimacion-ciudades" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
 
       <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -664,6 +671,7 @@
     const PARQUE_TOTAL = 400;
     const ALQUILADAS_BASE = 210;
     const STORAGE_REN_KEY = 'jp_renovacion_seguimiento_v2';
+    const STORAGE_TANDAS_HIST = 'jp_tandas_historial_v1';
 
     let mesas = [];
     let mesaActiva = null;
@@ -753,6 +761,41 @@
       guardarSeguimientoLocal();
       renderizarMesas();
       renderizarRenovacion();
+    }
+
+    function guardarYArchivarTanda() {
+      const seleccionadas = mesas.filter(m => getRenInfo(m.id).incluida);
+      if (!seleccionadas.length) {
+        alert('No hay mesas marcadas en la tanda actual.');
+        return;
+      }
+
+      let historial = [];
+      try {
+        historial = JSON.parse(localStorage.getItem(STORAGE_TANDAS_HIST) || '[]') || [];
+      } catch (_) {
+        historial = [];
+      }
+
+      const numeroTanda = historial.length + 1;
+      historial.push({
+        nombre: `Tanda ${numeroTanda}`,
+        fecha: new Date().toLocaleDateString('es-PY'),
+        mesas: seleccionadas.map(m => ({
+          id: m.id,
+          mesa_num: m.mesa_num,
+          senor: m.senor,
+          ciudad: m.ciudad,
+          ...getRenInfo(m.id)
+        }))
+      });
+
+      try {
+        localStorage.setItem(STORAGE_TANDAS_HIST, JSON.stringify(historial));
+      } catch (_) {}
+
+      limpiarSeleccionPlanilla();
+      alert(`Se guardó la Tanda ${numeroTanda} (${seleccionadas.length} mesa(s)). Ya puedes armar la siguiente tanda.`);
     }
 
     function aplicarSugerenciaTanda() {
@@ -952,8 +995,8 @@
                   : `<span class="text-slate-400">Sin GPS</span>`}
               </td>
               <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                <button type="button" onclick="toggleSeleccionMesa(${c.id}, 'Renovar')" class="${ren.incluida && ren.tipo === 'Renovar' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-semibold">${ren.incluida && ren.tipo === 'Renovar' ? 'Renovar ✓' : 'Renovar'}</button>
-                <button type="button" onclick="toggleSeleccionMesa(${c.id}, 'Retirar')" class="${ren.incluida && ren.tipo === 'Retirar' ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-semibold">${ren.incluida && ren.tipo === 'Retirar' ? 'Quitar ✓' : 'Quitar'}</button>
+                <button type="button" onclick="toggleSeleccionMesa(${c.id}, 'Renovar')" class="${ren.incluida && ren.tipo === 'Renovar' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-semibold">${ren.incluida && ren.tipo === 'Renovar' ? 'Marcada: Renovar (Quitar)' : 'Renovar'}</button>
+                <button type="button" onclick="toggleSeleccionMesa(${c.id}, 'Retirar')" class="${ren.incluida && ren.tipo === 'Retirar' ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} px-2.5 py-1 rounded font-semibold">${ren.incluida && ren.tipo === 'Retirar' ? 'Marcada: Quitar (Sacar)' : 'Quitar'}</button>
                 <button type="button" onclick="abrirFicha(${c.id})" class="bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1 rounded font-semibold">Ficha</button>
                 <button type="button" onclick="abrirModalMesa(${c.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded font-semibold">Editar</button>
                 <button type="button" onclick="borrarMesaDuena(${c.id}, '${c.mesa_num}', '${String(c.senor || '').replace(/'/g, '')}')" class="bg-rose-50 hover:bg-rose-100 text-rose-800 px-2.5 py-1 rounded font-semibold">Baja</button>
@@ -962,6 +1005,50 @@
           `;
           }).join('')
         : '<tr><td colspan="9" class="py-6 text-center text-slate-400">No hay mesas que coincidan con el filtro.</td></tr>';
+    }
+
+    function renderizarEstimacionTiempoPorCiudad() {
+      const cont = document.getElementById('ren-estimacion-ciudades');
+      if (!cont) return;
+
+      const ciudadSel = document.getElementById('ren-ciudad') ? document.getElementById('ren-ciudad').value : '';
+      const porCiudad = {};
+
+      mesas.forEach(m => {
+        const ciu = (m.ciudad || 'Sin ciudad').trim();
+        if (ciudadSel && ciu !== ciudadSel) return;
+        const ren = getRenInfo(m.id);
+        const yaCompletada = ren.estado === 'Completado';
+
+        if (!porCiudad[ciu]) {
+          porCiudad[ciu] = { ciudad: ciu, total: 0, pendientes: 0 };
+        }
+        porCiudad[ciu].total += 1;
+        if (!yaCompletada) {
+          porCiudad[ciu].pendientes += 1;
+        }
+      });
+
+      const lista = Object.values(porCiudad).sort((a, b) => b.pendientes - a.pendientes);
+      if (!lista.length) {
+        cont.innerHTML = '';
+        return;
+      }
+
+      cont.innerHTML = lista.map(item => {
+        const viajes = Math.ceil(item.pendientes / 4);
+        const mesesTxt = viajes === 0 ? 'Listo' : (viajes === 1 ? '1 mes (1 viaje)' : `${viajes} meses (${viajes} viajes)`);
+        return `
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="font-bold text-slate-900">${item.ciudad}</strong>
+              <span class="text-[11px] font-bold text-slate-500">${item.pendientes} pend. / ${item.total} total</span>
+            </div>
+            <div class="text-sm font-black text-emerald-700">${mesesTxt}</div>
+            <div class="text-[11px] text-slate-500">Ritmo: 4 mesas por viaje mensual</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function actualizarResumenesRenovacion(listaMostrada) {
@@ -1022,6 +1109,7 @@
     }
 
     function renderizarRenovacion() {
+      renderizarEstimacionTiempoPorCiudad();
       const lista = obtenerListaRenovacionFiltrada();
       actualizarResumenesRenovacion(lista);
       const tbody = document.getElementById('ren-tabla');

@@ -201,7 +201,7 @@
           <table class="w-full text-left border-collapse text-xs">
             <thead class="bg-slate-900 text-slate-100 uppercase text-[10px] tracking-wider">
               <tr>
-                <th class="py-3 px-3">Mesa</th>
+                <th class="py-3 px-3">Mesa / Tanda</th>
                 <th class="py-3 px-3">Responsable / Contacto</th>
                 <th class="py-3 px-3">Ciudad / Local</th>
                 <th class="py-3 px-3">Rendimiento</th>
@@ -518,7 +518,7 @@
               <tr>
                 <th class="py-3 px-3">Sel.</th>
                 <th class="py-3 px-3">Pos.</th>
-                <th class="py-3 px-3">Mesa / Responsable</th>
+                <th class="py-3 px-3">Mesa / Tanda</th>
                 <th class="py-3 px-3">Ciudad / Local / Tel.</th>
                 <th class="py-3 px-3">Juegos Mes</th>
                 <th class="py-3 px-3">Prom. / Visita</th>
@@ -766,7 +766,9 @@
         estado: 'Pendiente',
         nota: '',
         baseReloj: null,
-        baseJugMes: null
+        baseJugMes: null,
+        tandaAsignada: '',
+        tandas: []
       };
     }
 
@@ -854,22 +856,40 @@
 
       const historial = cargarHistorialTandas();
       const numeroTanda = historial.length + 1;
+      const nombreTanda = `Tanda ${numeroTanda}`;
+
+      seleccionadas.forEach(m => {
+        const key = String(m.id);
+        const actual = getRenInfo(m.id);
+        const prevTandas = Array.isArray(actual.tandas) ? actual.tandas : [];
+        const nuevasTandas = prevTandas.includes(nombreTanda) ? prevTandas : [...prevTandas, nombreTanda];
+
+        seguimientoRen[key] = {
+          ...actual,
+          tandaAsignada: nombreTanda,
+          tandas: nuevasTandas,
+          incluida: false
+        };
+      });
+
       historial.push({
         id: Date.now(),
-        nombre: `Tanda ${numeroTanda}`,
+        nombre: nombreTanda,
         fecha: new Date().toLocaleDateString('es-PY'),
         estadoTanda: 'Pendiente',
         mesas: seleccionadas.map((m, idx) => ({
           ...m,
           rankCiudad: idx + 1,
           ciudadGrupo: (m.ciudad || 'Sin ciudad').trim(),
-          renInfo: { ...getRenInfo(m.id) }
+          renInfo: { ...getRenInfo(m.id), tandaAsignada: nombreTanda }
         }))
       });
 
+      guardarSeguimientoLocal();
       guardarHistorialTandas(historial);
-      limpiarSeleccionPlanilla();
-      alert(`Se guardó la Tanda ${numeroTanda} (${seleccionadas.length} mesa(s)). Ya puedes armar la siguiente tanda.`);
+      renderizarMesas();
+      renderizarRenovacion();
+      alert(`Se creó y guardó ${nombreTanda} (${seleccionadas.length} mesa(s)). Las mesas quedaron marcadas como ${nombreTanda}.`);
     }
 
     function abrirModalTandasHist() {
@@ -1133,7 +1153,12 @@
             const ren = getRenInfo(c.id);
             return `
             <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-3 font-black whitespace-nowrap">Mesa ${c.mesa_num}</td>
+              <td class="py-2.5 px-3 font-black whitespace-nowrap">
+                <div>Mesa ${c.mesa_num}</div>
+                ${ren.tandaAsignada
+                  ? `<span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">${ren.tandaAsignada}</span>`
+                  : ''}
+              </td>
               <td class="py-2.5 px-3">
                 <div class="font-bold text-slate-900">${c.senor}</div>
                 <div class="text-[11px] text-slate-500">${c.calle || 'Sin contacto'}</div>
@@ -1322,6 +1347,9 @@
                 <td class="py-2.5 px-3">
                   <div class="font-bold text-slate-900">Mesa ${m.mesa_num}</div>
                   <div class="text-slate-600">${m.senor}</div>
+                  ${ren.tandaAsignada
+                    ? `<span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">${ren.tandaAsignada}</span>`
+                    : ''}
                 </td>
                 <td class="py-2.5 px-3 text-slate-600">
                   <div class="font-semibold text-slate-800">${m.ciudad || 'Sin ciudad'} ${m.lugar ? '• ' + m.lugar : ''}</div>
@@ -1369,12 +1397,13 @@
       const seleccionadas = mesas.filter(m => getRenInfo(m.id).incluida);
       const lista = seleccionadas.length ? seleccionadas : obtenerListaRenovacionFiltrada();
       const filas = [
-        ['Mesa', 'Responsable', 'Ciudad', 'Local', 'Contacto', 'Juegos Mes', 'Prom. Visita', 'Saldo Gs.', 'Operacion', 'Estado', 'Base Ref. Jug.', 'Nota']
+        ['Mesa', 'Tanda', 'Responsable', 'Ciudad', 'Local', 'Contacto', 'Juegos Mes', 'Prom. Visita', 'Saldo Gs.', 'Operacion', 'Estado', 'Base Ref. Jug.', 'Nota']
       ];
       lista.forEach(m => {
         const ren = getRenInfo(m.id);
         filas.push([
           m.mesa_num,
+          ren.tandaAsignada || '',
           m.senor,
           m.ciudad || '',
           m.lugar || '',
@@ -1480,7 +1509,7 @@
                   <tr>
                     <th class="py-1.5 px-2 w-10 text-center">OK</th>
                     <th class="py-1.5 px-2 w-12">Pos.</th>
-                    <th class="py-1.5 px-2 w-20">Mesa</th>
+                    <th class="py-1.5 px-2 w-24">Mesa / Tanda</th>
                     <th class="py-1.5 px-2">Responsable y Teléfono</th>
                     <th class="py-1.5 px-2">Local y GPS</th>
                     <th class="py-1.5 px-2">Juegos Mes / Prom.</th>
@@ -1496,7 +1525,10 @@
                       <tr>
                         <td class="py-2 px-2 text-center font-bold text-sm">☐</td>
                         <td class="py-2 px-2 font-bold text-slate-900">#${m.ordenVisual}</td>
-                        <td class="py-2 px-2 font-bold text-slate-900">Mesa ${m.mesa_num}</td>
+                        <td class="py-2 px-2 font-bold text-slate-900">
+                          <div>Mesa ${m.mesa_num}</div>
+                          ${ren.tandaAsignada ? `<div class="text-[10px] text-slate-600">${ren.tandaAsignada}</div>` : ''}
+                        </td>
                         <td class="py-2 px-2">
                           <div class="font-bold text-slate-900">${m.senor}</div>
                           <div class="text-[10px] text-slate-600">${m.calle || 'Sin teléfono'}</div>
